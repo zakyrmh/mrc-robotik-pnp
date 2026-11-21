@@ -1,39 +1,37 @@
-# Minangkabau Robot Contest XI (MRC XI) — Documentation Index
+# Indeks Dokumentasi MRC XI
 
-Repositori dokumentasi teknis, arsitektur, dan operasional resmi untuk portal **Minangkabau Robot Contest XI (`mrc.robotik-pnp.com`)** yang diselenggarakan oleh **Unit Kegiatan Mahasiswa (UKM) Robotik Politeknik Negeri Padang**.
+Dokumentasi ini mencakup kebutuhan bisnis, rancangan produk dan sistem, kebijakan penyelenggaraan, serta rencana implementasi **Minangkabau Robot Contest XI 2027** (`mrc.robotik-pnp.com`). MRC XI diselenggarakan oleh UKM Robotik Politeknik Negeri Padang.
 
----
+## Peta dokumen
 
-## 1. Navigasi Dokumen SDLC
+| Area | Dokumen | Isi |
+| --- | --- | --- |
+| Bisnis dan aturan lomba | [BRD](./01-business/BRD.md) | Tujuan bisnis, ruang lingkup, stakeholder, dan aturan penyelenggaraan MRC XI. |
+|  | [Aturan Line Follower Digital Junior](./01-business/domain-rules/rule-line-follower-digital-junior.md) · [PDF resmi](./01-business/domain-rules/Rule%20Line%20Follower%20Digital%20JUNIOR%20MRC%20X%202026v1.1.pdf) | Ekstraksi aturan MRC X untuk kategori Junior. |
+|  | [Aturan Line Follower Digital Umum](./01-business/domain-rules/rule-line-follower-digital-umum.md) · [PDF resmi](./01-business/domain-rules/Rule%20Line%20Follower%20Digital%20UMUM%20MRC%20X%202026v1.1.pdf) | Ekstraksi aturan MRC X untuk kategori Umum. |
+|  | [Aturan Robot Soccer](./01-business/domain-rules/rule-robot-soccer.md) · [PDF resmi](./01-business/domain-rules/Rule%20Robot%20Soccer%20MRC%20X%202026.pdf) | Ekstraksi aturan Robot Soccer MRC X. |
+|  | [Aturan Robot Sumo](./01-business/domain-rules/rule-robot-sumo.md) · [PDF resmi](./01-business/domain-rules/Rule%20Robot%20Sumo%20MRC%20X%202026.pdf) | Ekstraksi aturan Robot Sumo MRC X. |
+| Kebutuhan | [PRD](./02-requirements/PRD.md) | Visi produk, alur pengguna, modul, dan ruang lingkup platform. |
+|  | [SRS](./02-requirements/SRS.md) | Kebutuhan fungsional dan nonfungsional sistem. |
+| Arsitektur | [SAD](./03-architecture/SAD.md) | Batas sistem, arsitektur, keputusan desain, dan deployment. |
+|  | [Integrasi eksternal](./03-architecture/integrations.md) | Kontrak dan konfigurasi layanan eksternal yang direncanakan. |
+| Data | [Model basis data dan ERD](./04-data/database_design_erd.md) | Entitas, relasi, skema, dan aturan integritas data. |
+| UI/UX | [Sitemap](./05-ui-ux/sitemap.md) | Struktur halaman dan navigasi produk. |
+|  | [User flows](./05-ui-ux/user_flows.md) | Alur peserta, pembina, dan operasional panitia. |
+|  | [Wireframes](./05-ui-ux/wireframes.md) | Rancangan antarmuka utama. |
+|  | [Design system](../DESIGN.md) | Token visual dan pedoman komponen antarmuka. |
+| Keamanan dan kepatuhan | [Rencana keamanan](./06-security-compliance/security-compliance-plan.md) | Kontrol keamanan dan model akses sistem. |
+|  | [Checklist keamanan](./06-security-compliance/operations/security-compliance-checklist.md) · [Rencana audit log](./06-security-compliance/operations/audit_logging_plan.md) · [Tanggap insiden](./06-security-compliance/operations/incident-response-plan.md) | Pemeriksaan operasional keamanan dan penanganan insiden. |
+|  | [Klasifikasi dan retensi data](./06-security-compliance/policies/data-classification-and-retention.md) · [Aturan peserta dan penegakan](./06-security-compliance/policies/participant-rules-and-enforcement.md) · [Register vendor](./06-security-compliance/policies/vendor-register.md) | Kebijakan data, aturan kompetisi, dan layanan pihak ketiga. |
+|  | [Kebijakan privasi](./06-security-compliance/public/kebijakan-privasi.md) · [Syarat dan ketentuan](./06-security-compliance/public/syarat-dan-ketentuan.md) | Draf dokumen publik untuk peserta. |
+|  | [Indeks referensi hukum](./06-security-compliance/legal/README.md) | Ringkasan dan referensi peraturan yang digunakan dalam rancangan. |
+| Pengujian | [MTP/STP](./07-testing/MTP-STP.md) | Strategi, skenario, lingkungan, dan kriteria uji sistem. |
+| Operasional | [Rencana pelatihan operator](./08-operations/operator-training-plan.md) | Pelatihan panitia dan prosedur meja registrasi hari-H. |
+| Pelacakan | [DTR/RTM](./09-reports/DTR.md) | Pemetaan kebutuhan bisnis ke spesifikasi, desain, kontrol, dan pengujian. |
+| Pelaksanaan | [TASK/WBS](./TASK.md) | Status tahap pengembangan dan daftar pekerjaan berikutnya. |
 
-Dokumentasi distrukturkan mengikuti tahapan rekayasa perangkat lunak standar (SDLC):
+## Cara membaca dokumentasi
 
-| Dokumen | Lokasi | Cakupan Utama |
-| :--- | :--- | :--- |
-| **BRD** | [`docs/01-business/BRD.md`](./01-business/BRD.md) | Kebutuhan bisnis, stakeholder, pemisahan entitas orang/tim, aturan H-14, kontrol akses venue & tiket tribun. |
-| **PRD** | [`docs/PRD.md`](./PRD.md) | Spesifikasi produk, visi portal, roadmap fase 1 (portal publik & Hall of Fame) dan fase 2 (event-commerce). |
-| **SRS** | [`docs/03-requirements/SRS.md`](./03-requirements/SRS.md) | Spesifikasi kebutuhan fungsional (FR) dan non-fungsional (NFR) terukur, acceptance criteria, dan matriks hak. |
-| **SAD & ADR** | [`docs/04-architecture/SAD.md`](./04-architecture/SAD.md) | Arsitektur sistem Next.js 16 + Supabase 2, C4 container, data flow, dan keputusan arsitektur (ADR). |
-| **Database Design & ERD** | [`docs/05-data/database-design.md`](./05-data/database-design.md) | Skema relasional PostgreSQL, normalisasi personil kanonik, penegakan integritas data, dan diagram ERD. |
-| **Security & Compliance** | [`docs/07-security-compliance/security-compliance-plan.md`](./07-security-compliance/security-compliance-plan.md) | Model perlindungan token, RBAC, privasi data peserta (anak di bawah umur), sanitasi dokumen, dan audit log. |
-| **Aturan & Penegakan** | [`docs/07-security-compliance/policies/participant-rules-and-enforcement.md`](./07-security-compliance/policies/participant-rules-and-enforcement.md) | Persetujuan rulebook berversi + OTP, consent wali, matriks pelanggaran, komite sanksi, dan keberatan. |
-| **Referensi Hukum** | [`docs/07-security-compliance/legal/README.md`](./07-security-compliance/legal/README.md) | Salinan kerja UU PDP, PP PSTE, UU ITE, dan Permenkominfo beserta batas penggunaannya. |
-| **Draf Syarat & Ketentuan** | [`docs/07-security-compliance/public/syarat-dan-ketentuan.md`](./07-security-compliance/public/syarat-dan-ketentuan.md) | Bahan naskah publik pendaftaran, pembayaran/refund, aturan, sanksi, keberatan, dan sengketa. |
-| **Draf Kebijakan Privasi** | [`docs/07-security-compliance/public/kebijakan-privasi.md`](./07-security-compliance/public/kebijakan-privasi.md) | Bahan naskah publik UU PDP, data anak/wali, vendor, foto, hak data, retensi, dan keamanan. |
-| **Design System** | [`DESIGN.md`](../DESIGN.md) | Sistem desain tunggal, palet warna Light-Mode Only, tipografi Plus Jakarta Sans, dan panduan komponen UI. |
-| **Sitemap & IA** | [`docs/06-ui-ux/sitemap.md`](./06-ui-ux/sitemap.md) | Peta situs hierarkis publik, portal pembina, dan modul kasir OTS tribun penonton. |
-| **User Flows** | [`docs/06-ui-ux/user-flows.md`](./06-ui-ux/user-flows.md) | Diagram alur checkout multi-tim, penguncian data H-14, check-in hybrid, dan loket tiket OTS. |
-| **Wireframes** | [`docs/06-ui-ux/wireframes.md`](./06-ui-ux/wireframes.md) | Spesifikasi visual low-fidelity beranda, keranjang, portal berkas, meja check-in, dan kasir OTS. |
-| **MTP / STP** | [`docs/09-testing/MTP-STP.md`](./09-testing/MTP-STP.md) | Master & System Test Plan: matriks uji kasus kritis, konkurensi kuota, dan UAT meja check-in. |
-| **DTR / RTM** | [`docs/12-reports/DTR.md`](./12-reports/DTR.md) | Design Traceability Register / Requirements Traceability Matrix end-to-end (BRD -> SRS -> SAD -> DB -> UI -> Test). |
-| **Engineering Tasks** | [`docs/TASK.md`](./TASK.md) | Work Breakdown Structure (WBS), status sprint, dan checklist task implementasi Fase 1 & Fase 2. |
-| **Operator Training Plan** | [`docs/10-operations/operator-training-plan.md`](./10-operations/operator-training-plan.md) | Panduan pelatihan panitia meja registrasi, skenario simulasi perwakilan, exception H-14, dan SOP hari-H. |
-| **Rulebook Resmi** | [`docs/rules-mrc-x/`](./rules-mrc-x/) | Arsip berkas PDF peraturan resmi kompetisi MRC X sebagai dasar acuan teknis MRC XI. |
+Gunakan BRD sebagai sumber aturan bisnis, PRD dan SRS untuk cakupan serta kebutuhan sistem, SAD dan dokumen data untuk rancangan teknis, lalu UI/UX, keamanan, pengujian, dan operasional untuk rincian pelaksanaan. DTR menghubungkan kebutuhan tersebut lintas dokumen; TASK mencatat progres implementasi.
 
----
-
-## 2. Aturan Perubahan & Tata Kelola Dokumen
-
-1. **Konsistensi Penamaan:** Seluruh dokumen wajib menggunakan nama resmi **"Minangkabau Robot Contest XI" (MRC XI)** dan penyelenggara **"Unit Kegiatan Mahasiswa (UKM) Robotik Politeknik Negeri Padang"**.
-2. **Klausul Frozen Data (H-14):** Segala perubahan terhadap modul pendaftaran atau check-in wajib tunduk pada batasan pembekuan data pada H-14.
-3. **Traceability:** Kebutuhan sistem (FR/NFR pada SRS) harus selalu dapat ditelusuri ke aturan bisnis (BRD) dan komponen tabel di Database Design.
+Sistem autentikasi admin mengikuti sistem SSO organisasi di `robotik-pnp.com`. MRC tidak menyediakan halaman atau penyimpanan kredensial login sendiri; integrasi akses dan pemetaan role MRC tetap menjadi pekerjaan implementasi.
