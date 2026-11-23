@@ -6,7 +6,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-display: var(--font-display);
 
   --color-primary: var(--primary);
@@ -19,11 +19,14 @@
 
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-brand: var(--accent-brand);
   --color-accent-strong: var(--accent-strong);
   --color-accent-soft: var(--accent-soft);
 
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-surface: var(--secondary);
+  --color-text-secondary: var(--secondary-foreground);
 
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -63,8 +66,8 @@
   --muted-foreground: #6b7280;
 
   --accent: #fff7ed;
-  --accent-foreground: #c25e1a;
-  --accent-strong: #c25e1a;
+  --accent-foreground: #ad5116;
+  --accent-strong: #ad5116;
   --accent-soft: #fff7ed;
   --accent-brand: #f0975a;
 
@@ -90,13 +93,19 @@
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
   }
 }
 
 section[id] {
-  scroll-margin-top: 5rem;
+  scroll-margin-top: 6rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

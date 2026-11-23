@@ -11,27 +11,27 @@ interface FaqItem {
 const FAQ_LIST: FaqItem[] = [
   {
     question: 'Berapa jumlah tim yang dapat didaftarkan oleh satu sekolah/kampus?',
-    answer: 'Tidak ada batasan jumlah tim yang didaftarkan oleh satu institusi, selama kuota per cabang lomba masih tersedia. Pembina dapat mendaftarkan beberapa tim sekaligus dalam satu transaksi pesanan di portal pendaftaran.',
+    answer: 'BRD MRC XI tidak membatasi jumlah tim dari satu institusi. Pendaftaran tetap bergantung pada kuota setiap cabang. Informasi pembukaan pendaftaran akan diumumkan panitia.',
   },
   {
     question: 'Bagaimana kebijakan penerbitan sertifikat bagi pembina yang mendampingi banyak tim?',
-    answer: 'Sesuai tata kelola Canonical Person MRC, seorang pembina hanya akan diterbitkan 1 (satu) lembar sertifikat pembimbing resmi per edisi, yang mencantumkan institusi dan seluruh delegasi binaannya, guna menjaga akurasi data serta integritas tata kelola delegasi.',
+    answer: 'Rancangan MRC XI menetapkan satu sertifikat pembimbing per orang untuk setiap edisi, meskipun pembina tersebut mendampingi beberapa tim.',
   },
   {
     question: 'Apakah seorang peserta diperbolehkan bertanding di lebih dari satu kategori lomba?',
-    answer: 'Secara sistem diperbolehkan, namun seluruh konsekuensi benturan jadwal pertandingan di arena menjadi tanggung jawab mandiri delegasi yang bersangkutan tanpa ada penundaan jadwal oleh panitia.',
+    answer: 'Peserta dapat terdaftar pada lebih dari satu kategori. Jika jadwal pertandingan bertabrakan, delegasi perlu mengikuti ketentuan panitia dan jadwal resmi.',
   },
   {
     question: 'Apa konsekuensi aturan pembekuan data pendaftaran pada H-14?',
-    answer: 'Tepat 14 hari sebelum hari pelaksanaan kompetisi, portal mandiri tim akan dikunci secara permanen menjadi status Read-Only. Perubahan nama personil, penggantian anggota, atau revisi ejaan institusi tidak lagi dapat dilakukan kecuali melalui permohonan darurat Super Admin.',
+    answer: 'Pada H-14 pukul 23.59 WIB, data pendaftaran dikunci menjadi hanya-baca. Perubahan setelah batas tersebut hanya dapat mengikuti proses darurat yang disetujui panitia.',
   },
   {
     question: 'Bagaimana prosedur daftar ulang di hari pertandingan di Gedung PKM PNP?',
-    answer: 'Daftar ulang menggunakan sistem hybrid: pemindaian e-tiket QR code untuk pencetakan kokarde fisik di meja registrasi, dilanjutkan dengan penandatanganan lembar presensi basah fisik sebagai bukti kehadiran sah untuk laporan pertanggungjawaban (LPJ).',
+    answer: 'Rancangan operasional menggabungkan pemindaian QR, penyerahan kokarde, dan tanda tangan pada lembar presensi fisik. Panduan meja registrasi akan diumumkan menjelang acara.',
   },
   {
     question: 'Apakah penonton non-peserta diizinkan masuk ke area kompetisi?',
-    answer: 'Lantai dasar arena pertandingan merupakan area steril khusus pemegang kokarde resmi. Penonton, suporter, dan keluarga dapat menyaksikan jalannya kompetisi dari area tribun atas dengan membeli tiket masuk paket merchandise yang tersedia secara On-The-Spot (OTS) di pintu masuk gedung PKM.',
+    answer: 'BRD menetapkan area pertandingan untuk peserta berkokarde resmi. Penonton dapat menyaksikan lomba dari tribun dan tiket dijual secara langsung di lokasi acara.',
   },
 ];
 
@@ -43,46 +43,54 @@ export const FaqSection: React.FC = () => {
   };
 
   return (
-    <section id="faq" className="py-16 md:py-24 bg-white border-b border-border">
+    <section id="faq" className="border-b border-border bg-background py-16 lg:py-20">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
+        <div className="mb-10 max-w-3xl sm:mb-12">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary-soft text-primary mb-3">
             <HelpCircle className="w-3.5 h-3.5" />
             <span>Pusat Bantuan & Regulasi</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground font-display">
+          <h2 id="faq-title" className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
             Pertanyaan Sering Diajukan (FAQ)
           </h2>
-          <p className="mt-3 text-sm text-text-secondary">
-            Jawaban resmi seputar pendaftaran, teknis perlombaan, dan tata tertib venue.
+          <p className="mt-3 text-sm leading-relaxed text-secondary-foreground">
+            Ringkasan dokumen bisnis dan rancangan operasional MRC XI. Ketentuan final akan diumumkan panitia.
           </p>
         </div>
 
-        <div className="space-y-3">
+        <div aria-labelledby="faq-title" className="max-w-4xl space-y-3">
           {FAQ_LIST.map((item, idx) => {
             const isOpen = openIndex === idx;
             return (
               <div
                 key={idx}
-                className="rounded-xl border border-border bg-card overflow-hidden transition-all shadow-xs"
+                className="overflow-hidden rounded-xl border border-border bg-card shadow-xs"
               >
                 <button
                   type="button"
+                  id={`faq-trigger-${idx}`}
+                  aria-expanded={isOpen}
+                  aria-controls={`faq-panel-${idx}`}
                   onClick={() => toggle(idx)}
-                  className="w-full flex items-center justify-between p-4 sm:p-5 text-left font-semibold text-sm sm:text-base text-foreground hover:text-primary transition-colors gap-4"
+                  className="flex min-h-14 w-full items-center justify-between gap-4 p-4 text-left text-base font-semibold text-foreground transition-colors hover:text-primary focus-visible:-outline-offset-4 sm:p-5"
                 >
                   <span>{item.question}</span>
                   <ChevronDown
+                    aria-hidden="true"
                     className={`w-4 h-4 text-muted-foreground shrink-0 transition-transform duration-200 ${
                       isOpen ? 'rotate-180 text-primary' : ''
                     }`}
                   />
                 </button>
-                {isOpen && (
-                  <div className="px-4 sm:px-5 pb-5 text-xs sm:text-sm text-text-secondary leading-relaxed border-t border-border/50 pt-3">
-                    {item.answer}
-                  </div>
-                )}
+                <div
+                  id={`faq-panel-${idx}`}
+                  role="region"
+                  aria-labelledby={`faq-trigger-${idx}`}
+                  hidden={!isOpen}
+                  className="border-t border-border/70 px-4 pb-5 pt-3 text-sm leading-relaxed text-secondary-foreground sm:px-5"
+                >
+                  {item.answer}
+                </div>
               </div>
             );
           })}

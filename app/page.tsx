@@ -14,17 +14,23 @@ import { mrcXHallOfFameData } from '@/data/hall-of-fame-data';
 export default function Home() {
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground antialiased selection:bg-primary-soft selection:text-primary">
+      <a
+        href="#main-content"
+        className="sr-only z-[100] rounded-md bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Lewati ke konten utama
+      </a>
       <Navbar />
 
-      <main className="flex-1">
-        {/* 1. Hero Section Editorial & Live Countdown Pembukaan Registrasi */}
+      <main id="main-content" className="flex-1">
+        {/* 1. Hero section and static countdown to the H-14 data freeze */}
         <HeroSection />
 
         {/* 2. Katalog 4 Cabang Lomba Resmi & Detail Teknis Robot */}
         <CategoriesSection />
 
-        {/* 3. Statistik Agregat Partisipasi Publik & Rekam Top Delegasi */}
-        <StatsSection />
+        {/* 3. Rekap statistik arsip MRC X */}
+        <StatsSection stats={mrcXHallOfFameData.stats} />
 
         {/* 4. Hall of Fame MRC X (Arsip Juara Terverifikasi) */}
         <HallOfFameSection data={mrcXHallOfFameData} />

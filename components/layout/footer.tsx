@@ -1,117 +1,77 @@
-import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { MapPin, Mail, Phone, ExternalLink } from 'lucide-react';
+import { Mail, MapPin } from 'lucide-react';
 
-export const Footer: React.FC = () => {
+const quickLinks = [
+  { href: '#kategori', label: 'Cabang lomba' },
+  { href: '#hall-of-fame', label: 'Hall of Fame MRC X' },
+  { href: '#regulasi', label: 'Arsip rulebook' },
+  { href: '#jadwal', label: 'Tahapan kompetisi' },
+  { href: '#faq', label: 'Pertanyaan umum' },
+  { href: '#kontak', label: 'Hubungi panitia' },
+];
+
+export function Footer() {
   return (
-    <footer className="border-t border-border bg-slate-50 text-foreground">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 lg:gap-12">
-          {/* Identitas Organisasi */}
-          <div className="md:col-span-2 space-y-4">
+    <footer className="border-t border-border bg-secondary text-foreground">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-12">
+          <div className="space-y-4 lg:col-span-2">
             <div className="flex items-center gap-3">
-              <Image
-                src="/images/logo-politeknik-negeri-padang.webp"
-                alt="Logo Politeknik Negeri Padang"
-                width={36}
-                height={36}
-                className="h-9 w-auto object-contain" style={{ width: 'auto' }}
-              />
-              <div className="h-6 w-px bg-border" />
-              <Image
-                src="/images/logo-ukm-robotik-pnp.webp"
-                alt="Logo UKM Robotik PNP"
-                width={36}
-                height={36}
-                className="h-9 w-auto object-contain" style={{ width: 'auto' }}
-              />
-              <div className="h-6 w-px bg-border" />
-              <Image
-                src="/images/logo-mrc.webp"
-                alt="Logo Minangkabau Robot Contest"
-                width={36}
-                height={36}
-                className="h-9 w-auto object-contain"
-                style={{ width: 'auto' }}
-              />
+              <Image src="/images/logo-politeknik-negeri-padang.webp" alt="Logo Politeknik Negeri Padang" width={36} height={36} className="size-9 object-contain" />
+              <span aria-hidden="true" className="h-6 w-px bg-border" />
+              <Image src="/images/logo-ukm-robotik-pnp.webp" alt="Logo UKM Robotik PNP" width={36} height={36} className="size-9 object-contain" />
+              <span aria-hidden="true" className="h-6 w-px bg-border" />
+              <Image src="/images/logo-mrc.webp" alt="Logo Minangkabau Robot Contest" width={36} height={36} className="size-9 object-contain" />
             </div>
-            <p className="text-sm font-semibold text-foreground">
-              Minangkabau Robot Contest XI (MRC XI 2027)
+            <h2 className="font-display text-lg font-bold text-foreground">Minangkabau Robot Contest XI 2027</h2>
+            <p className="max-w-prose text-sm leading-relaxed text-secondary-foreground">
+              Kompetisi robotika nasional yang diselenggarakan oleh UKM Robotik Politeknik Negeri Padang.
             </p>
-            <p className="text-xs text-muted-foreground leading-relaxed max-w-md">
-              Kompetisi robotika nasional tahunan yang diselenggarakan oleh Unit Kegiatan Mahasiswa (UKM) Robotik Politeknik Negeri Padang untuk memupuk rekayasa teknologi dan sportivitas generasi muda Indonesia.
-            </p>
-            <div className="pt-2 text-xs text-muted-foreground space-y-1.5">
-              <div className="flex items-start gap-2">
-                <MapPin className="w-3.5 h-3.5 mt-0.5 text-primary shrink-0" />
-                <span>Gedung P Lantai 2, Kampus Politeknik Negeri Padang, Limau Manis, Padang, Sumatera Barat.</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Mail className="w-3.5 h-3.5 text-primary shrink-0" />
-                <span>infokomrobotikpnp2024@gmail.com</span>
-              </div>
+            <div className="space-y-2 text-sm text-secondary-foreground">
+              <p className="flex items-start gap-2">
+                <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
+                <span>Gedung PKM, Kampus Politeknik Negeri Padang, Limau Manis, Padang.</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <Mail aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                <a className="rounded-sm underline-offset-4 hover:text-primary hover:underline" href="mailto:infokomrobotikpnp2024@gmail.com">
+                  infokomrobotikpnp2024@gmail.com
+                </a>
+              </p>
             </div>
           </div>
 
-          {/* Tautan Cepat */}
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-foreground mb-3">
-              Navigasi Cepat
-            </h4>
-            <ul className="space-y-2 text-xs text-muted-foreground">
-              <li>
-                <Link href="#kategori" className="hover:text-primary transition-colors">
-                  Katalog Cabang Lomba
-                </Link>
-              </li>
-              <li>
-                <Link href="#hall-of-fame" className="hover:text-primary transition-colors">
-                  Hall of Fame MRC X
-                </Link>
-              </li>
-              <li>
-                <Link href="#regulasi" className="hover:text-primary transition-colors">
-                  Regulasi & Rulebook PDF
-                </Link>
-              </li>
-              <li>
-                <Link href="#jadwal" className="hover:text-primary transition-colors">
-                  Jadwal & Agenda Lomba
-                </Link>
-              </li>
-              <li>
-                <Link href="#faq" className="hover:text-primary transition-colors">
-                  Pertanyaan Sering Diajukan (FAQ)
-                </Link>
-              </li>
+          <nav aria-label="Navigasi footer">
+            <h2 className="mb-3 font-display text-base font-bold text-foreground">Jelajahi</h2>
+            <ul className="space-y-1">
+              {quickLinks.map((link) => (
+                <li key={link.href}>
+                  <Link className="inline-flex min-h-10 items-center rounded-sm text-sm text-secondary-foreground underline-offset-4 hover:text-primary hover:underline" href={link.href}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
-          </div>
+          </nav>
 
-          {/* Akreditasi & Tata Kelola */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-foreground mb-3">
-              Tata Kelola Kompetisi
-            </h4>
-            <p className="text-xs text-muted-foreground leading-relaxed mb-3">
-              Diselenggarakan secara independen dan akuntabel oleh UKM Robotik PNP dengan regulasi terbuka, penjurian yang dapat dipertanggungjawabkan, dan tata kelola data peserta yang terukur.
+            <h2 className="mb-3 font-display text-base font-bold text-foreground">Informasi kompetisi</h2>
+            <p className="mb-4 text-sm leading-relaxed text-secondary-foreground">
+              Jadwal, rulebook MRC XI, dan informasi pendaftaran akan diumumkan melalui kanal resmi panitia.
             </p>
-            <div className="p-3 rounded-lg bg-white border border-border text-[11px] text-muted-foreground space-y-1">
-              <span className="font-semibold text-foreground block">Aturan Batas Data H-14:</span>
-              <p>Seluruh data delegasi, pembina, dan anggota tim dibekukan tepat H-14 sebelum hari pelaksanaan kompetisi.</p>
+            <div className="space-y-1 rounded-lg border border-border bg-background p-4 text-sm text-secondary-foreground">
+              <span className="block font-semibold text-foreground">Pembekuan data H-14</span>
+              <p>Data pendaftaran akan dikunci sesuai tenggat resmi kompetisi.</p>
             </div>
           </div>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-muted-foreground">
-          <p>© 2026-2027 UKM Robotik Politeknik Negeri Padang. Hak cipta dilindungi.</p>
-          <div className="flex items-center gap-4">
-            <span className="hover:text-foreground">Sistem Kompetisi Resmi MRC XI</span>
-            <span>•</span>
-            <span className="hover:text-foreground">Light-Mode Standards</span>
-          </div>
+        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center">
+          <p>© 2027 UKM Robotik Politeknik Negeri Padang.</p>
+          <p>Mesin. Logika. Juara.</p>
         </div>
       </div>
     </footer>
   );
-};
+}

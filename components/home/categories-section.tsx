@@ -1,165 +1,164 @@
-import React from 'react';
-import Link from 'next/link';
-import { Cpu, Users, FileText, ArrowUpRight, Scale, ShieldAlert } from 'lucide-react';
+import { ArrowUpRight, Cpu, FileText } from 'lucide-react';
 
-interface CategoryItem {
+interface Category {
   id: string;
   name: string;
-  targetAudience: string;
-  quota: string;
-  specs: {
-    dimensions: string;
-    weight: string;
-    controller: string;
-    power: string;
-  };
-  rulebookPdfUrl: string;
+  audience: string;
+  quota: number;
   description: string;
+  specs: Array<{ label: string; value: string }>;
+  rulebook: string;
 }
 
-const CATEGORIES: CategoryItem[] = [
+interface CompetitionDay {
+  id: string;
+  label: string;
+  summary: string;
+  categories: Category[];
+}
+
+const competitionDays: CompetitionDay[] = [
   {
-    id: 'line-follower-junior',
-    name: 'Line Follower Digital Junior',
-    targetAudience: 'Pelajar SD / SMP / SMA / SMK (Maks. 19 Tahun)',
-    quota: '32 Tim',
-    specs: {
-      dimensions: 'Maks. 20 cm × 20 cm × 20 cm',
-      weight: 'Bebas (Tanpa Batasan)',
-      controller: 'Mikrokontroler Bebas (AVR, STM32, ESP32)',
-      power: 'Maks. 13 Volt (Baterai)',
-    },
-    rulebookPdfUrl: '/documents/mrc_x/rules/Rule Line Follower Digital JUNIOR MRC X 2026v1.1.pdf',
-    description: 'Robot pelacak garis otonom digital dengan pembacaan sensor inframerah presisi melintasi rintangan lintasan dan tikungan tajam.',
+    id: 'hari-1',
+    label: 'Hari pertama',
+    summary: 'Line Follower Junior dan Robot Sumo',
+    categories: [
+      {
+        id: 'line-follower-junior',
+        name: 'Line Follower Digital Junior',
+        audience: 'Peserta berusia di bawah 19 tahun',
+        quota: 24,
+        description: 'Robot otonom mengikuti garis dan menyelesaikan rintangan lintasan. Peserta Junior wajib menggunakan robot buatan sendiri.',
+        specs: [
+          { label: 'Dimensi maksimal', value: '25 × 25 cm' },
+          { label: 'Kendali', value: 'Otonom, mikrokontroler bebas' },
+          { label: 'Tegangan baterai', value: '12 V (±6%)' },
+        ],
+        rulebook: 'Rule Line Follower Digital JUNIOR MRC X 2026v1.1.pdf',
+      },
+      {
+        id: 'robot-sumo',
+        name: 'Robot Sumo Battle 3 kg',
+        audience: 'Pelajar, mahasiswa, dan umum',
+        quota: 30,
+        description: 'Robot kendali nirkabel beradu strategi untuk mendorong lawan keluar dari arena dohyo.',
+        specs: [
+          { label: 'Dimensi maksimal', value: '20 × 20 cm; tinggi bebas' },
+          { label: 'Berat maksimal', value: '3 kg' },
+          { label: 'Tegangan baterai', value: '12 V (±6%)' },
+        ],
+        rulebook: 'Rule Robot Sumo MRC X 2026.pdf',
+      },
+    ],
   },
   {
-    id: 'line-follower-umum',
-    name: 'Line Follower Digital Umum',
-    targetAudience: 'Mahasiswa & Umum (Semua Kalangan)',
-    quota: '36 Tim',
-    specs: {
-      dimensions: 'Maks. 20 cm × 20 cm × 20 cm',
-      weight: 'Bebas (Tanpa Batasan)',
-      controller: 'Mikrokontroler Bebas (Algoritma PID Otonom)',
-      power: 'Maks. 13 Volt (Baterai)',
-    },
-    rulebookPdfUrl: '/documents/mrc_x/rules/Rule Line Follower Digital UMUM MRC X 2026v1.1.pdf',
-    description: 'Kompetisi kecepatan dan kalkulasi lintasan tingkat lanjut melewati rintangan box fisik dan percabangan terprogram.',
-  },
-  {
-    id: 'robot-soccer',
-    name: 'Robot Soccer (2 vs 2)',
-    targetAudience: 'Pelajar SMA/SMK & Mahasiswa',
-    quota: '30 Tim',
-    specs: {
-      dimensions: 'Maks. 20 cm × 20 cm × 20 cm per unit',
-      weight: 'Maks. 2.5 kg per unit',
-      controller: 'Wireless Remote (Bluetooth / 2.4 GHz)',
-      power: 'Baterai Maks. 12.6V (3S LiPo)',
-    },
-    rulebookPdfUrl: '/documents/mrc_x/rules/Rule Robot Soccer MRC X 2026.pdf',
-    description: 'Pertandingan sepak bola taktis 2 lawan 2 dengan sistem kendali nirkabel, tendangan presisi, dan koordinasi tim dinamis.',
-  },
-  {
-    id: 'robot-sumo',
-    name: 'Robot Sumo Battle 3kg',
-    targetAudience: 'Umum & Perguruan Tinggi',
-    quota: '32 Tim',
-    specs: {
-      dimensions: 'Maks. 20 cm × 20 cm (Tinggi Bebas)',
-      weight: 'Maks. 3.0 kg',
-      controller: 'RC Manual / Semi-Otonom',
-      power: 'Maks. 24 Volt DC',
-    },
-    rulebookPdfUrl: '/documents/mrc_x/rules/Rule Robot Sumo MRC X 2026.pdf',
-    description: 'Pertarungan kekuatan torsi dan strategi mekanik di atas Dohyo melingkar untuk mendorong robot lawan keluar batas ring.',
+    id: 'hari-2',
+    label: 'Hari kedua',
+    summary: 'Line Follower Umum dan Robot Soccer',
+    categories: [
+      {
+        id: 'line-follower-umum',
+        name: 'Line Follower Digital Umum',
+        audience: 'Pelajar, mahasiswa, dan umum',
+        quota: 36,
+        description: 'Robot otonom mengikuti garis dan menggeser rintangan box hingga mencapai garis akhir.',
+        specs: [
+          { label: 'Dimensi maksimal', value: '25 × 25 cm' },
+          { label: 'Kendali', value: 'Otonom, mikrokontroler bebas' },
+          { label: 'Tegangan baterai', value: '12 V (±6%)' },
+        ],
+        rulebook: 'Rule Line Follower Digital UMUM MRC X 2026v1.1.pdf',
+      },
+      {
+        id: 'robot-soccer',
+        name: 'Robot Soccer',
+        audience: 'Pelajar, mahasiswa, dan umum',
+        quota: 30,
+        description: 'Dua robot per tim bertanding dengan kendali nirkabel untuk mencetak gol ke gawang lawan.',
+        specs: [
+          { label: 'Dimensi maksimal', value: '20 × 20 cm per robot' },
+          { label: 'Berat maksimal', value: '1 kg per robot' },
+          { label: 'Tegangan baterai', value: '12 V (±6%)' },
+        ],
+        rulebook: 'Rule Robot Soccer MRC X 2026.pdf',
+      },
+    ],
   },
 ];
 
-export const CategoriesSection: React.FC = () => {
+function CategoryCard({ category }: { category: Category }) {
+  const rulebookUrl = `/documents/mrc_x/rules/${encodeURIComponent(category.rulebook)}`;
+
   return (
-    <section id="kategori" className="py-16 md:py-24 bg-white border-b border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="max-w-3xl mb-12">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary-soft text-primary mb-3">
-            <Cpu className="w-3.5 h-3.5" />
-            <span>Katalog Cabang Kompetisi</span>
+    <article className="flex h-full flex-col rounded-xl border border-border bg-card p-5 shadow-xs transition-shadow hover:shadow-soft sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-medium text-secondary-foreground">{category.audience}</p>
+          <h4 className="mt-1 font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
+            {category.name}
+          </h4>
+        </div>
+        <span className="inline-flex shrink-0 items-center rounded-full border border-primary/20 bg-primary-soft px-3 py-1 text-sm font-semibold text-primary">
+          Target {category.quota} tim
+        </span>
+      </div>
+
+      <p className="mt-3 max-w-prose text-sm leading-relaxed text-secondary-foreground">
+        {category.description}
+      </p>
+
+      <dl className="mt-5 grid gap-2 rounded-lg bg-secondary p-4 text-sm sm:grid-cols-1">
+        {category.specs.map((spec) => (
+          <div key={spec.label} className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-b border-border/70 pb-2 last:border-0 last:pb-0">
+            <dt className="text-muted-foreground">{spec.label}</dt>
+            <dd className="font-medium text-foreground">{spec.value}</dd>
           </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground font-display">
-            4 Cabang Lomba Resmi Minangkabau Robot Contest
+        ))}
+      </dl>
+
+      <div className="mt-auto pt-5">
+        <a
+          href={rulebookUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-semibold text-primary transition-colors hover:bg-primary-soft"
+        >
+          <FileText aria-hidden="true" className="size-4" />
+          Buka rulebook MRC X
+          <ArrowUpRight aria-hidden="true" className="size-4" />
+          <span className="sr-only"> (membuka tab baru)</span>
+        </a>
+      </div>
+    </article>
+  );
+}
+
+export function CategoriesSection() {
+  return (
+    <section id="kategori" className="border-b border-border bg-background py-16 lg:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-10 max-w-3xl sm:mb-12">
+          <p className="mb-3 inline-flex items-center gap-2 rounded-md bg-primary-soft px-3 py-1.5 text-sm font-semibold text-primary">
+            <Cpu aria-hidden="true" className="size-4" />
+            Cabang lomba
+          </p>
+          <h2 className="font-display text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-[28px]">
+            Empat cabang, dua hari kompetisi
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-text-secondary leading-relaxed">
-            Setiap cabang dirancang untuk menguji disiplin rekayasa yang spesifik mulai dari pembacaan sensor presisi, kalkulasi algoritma lintasan, taktik tim sepak bola, hingga ketahanan torsi mekanik.
+          <p className="mt-3 max-w-prose text-base leading-relaxed text-secondary-foreground">
+            Kuota di bawah ini adalah target pendaftaran MRC XI. Spesifikasi berdasarkan rulebook MRC X. Jadwal dan sisa kuota akan diumumkan panitia.
           </p>
         </div>
 
-        {/* Grid 4 Kategori */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-          {CATEGORIES.map((cat) => (
-            <div
-              key={cat.id}
-              className="flex flex-col justify-between rounded-xl border border-border bg-card p-6 shadow-xs hover:shadow-soft transition-all duration-200"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <span className="text-xs font-semibold text-primary uppercase tracking-wider">
-                      {cat.targetAudience}
-                    </span>
-                    <h3 className="text-xl font-bold text-foreground mt-1 tracking-tight">
-                      {cat.name}
-                    </h3>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200 shrink-0">
-                    Kuota: {cat.quota}
-                  </span>
-                </div>
-
-                <p className="mt-3 text-xs sm:text-sm text-text-secondary leading-relaxed">
-                  {cat.description}
-                </p>
-
-                {/* Ringkasan Spesifikasi Teknis */}
-                <div className="mt-5 p-4 rounded-lg bg-slate-50 border border-border/70 space-y-2 text-xs">
-                  <div className="flex justify-between py-0.5 border-b border-border/50">
-                    <span className="text-muted-foreground">Dimensi Robot:</span>
-                    <span className="font-medium text-foreground">{cat.specs.dimensions}</span>
-                  </div>
-                  <div className="flex justify-between py-0.5 border-b border-border/50">
-                    <span className="text-muted-foreground">Batas Berat:</span>
-                    <span className="font-medium text-foreground">{cat.specs.weight}</span>
-                  </div>
-                  <div className="flex justify-between py-0.5 border-b border-border/50">
-                    <span className="text-muted-foreground">Kontroler:</span>
-                    <span className="font-medium text-foreground">{cat.specs.controller}</span>
-                  </div>
-                  <div className="flex justify-between py-0.5">
-                    <span className="text-muted-foreground">Tegangan Maks.:</span>
-                    <span className="font-medium text-foreground">{cat.specs.power}</span>
-                  </div>
-                </div>
+        <div className="space-y-10">
+          {competitionDays.map((day) => (
+            <div key={day.id}>
+              <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border pb-3">
+                <h3 className="font-display text-lg font-bold text-foreground sm:text-xl">{day.label}</h3>
+                <p className="text-sm text-secondary-foreground">{day.summary}</p>
               </div>
-
-              {/* Action Buttons */}
-              <div className="mt-6 pt-4 border-t border-border flex items-center justify-between gap-3">
-                <a
-                  href={cat.rulebookPdfUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-hover transition-colors"
-                >
-                  <FileText className="w-3.5 h-3.5" />
-                  <span>Unduh Rulebook PDF</span>
-                  <ArrowUpRight className="w-3 h-3" />
-                </a>
-
-                <Link
-                  href="#jadwal"
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-semibold bg-secondary text-foreground hover:bg-slate-200 transition-colors"
-                >
-                  <span>Info Pendaftaran</span>
-                </Link>
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
+                {day.categories.map((category) => <CategoryCard key={category.id} category={category} />)}
               </div>
             </div>
           ))}
@@ -167,4 +166,4 @@ export const CategoriesSection: React.FC = () => {
       </div>
     </section>
   );
-};
+}

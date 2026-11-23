@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Trophy, Users, School, MapPin, Filter, Sparkles } from 'lucide-react';
-import { EditionHallOfFame, CompetitionCategorySlug } from '@/types/hall-of-fame';
+import { Sparkles } from 'lucide-react';
+import type { EditionHallOfFame, CompetitionCategorySlug } from '@/types/hall-of-fame';
 import { ChampionCard } from './champion-card';
 
 interface HallOfFameSectionProps {
@@ -17,69 +17,43 @@ export const HallOfFameSection: React.FC<HallOfFameSectionProps> = ({ data }) =>
     ? data.champions
     : data.champions.filter((c) => c.categorySlug === selectedCategory);
 
-  const categories = [
+  const categories: { slug: CompetitionCategorySlug | 'all'; label: string }[] = [
     { slug: 'all', label: 'Semua Kategori' },
-    { slug: 'line-follower-junior', label: 'LF Junior (<=19)' },
+    { slug: 'line-follower-junior', label: 'LF Junior' },
     { slug: 'line-follower-umum', label: 'LF Umum' },
     { slug: 'robot-soccer', label: 'Robot Soccer' },
     { slug: 'robot-sumo', label: 'Sumo 3kg' },
   ];
 
   return (
-    <section id="hall-of-fame" className="py-16 md:py-24 bg-surface border-y border-border">
+    <section id="hall-of-fame" className="border-y border-border bg-background py-16 lg:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Seksi Editorial & Prestisius */}
-        <div className="max-w-3xl mx-auto text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-accent-soft text-accent-strong border border-amber-200 mb-3 shadow-xs">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Arsip Prestasi & Rekam Jejak Juara</span>
+        <div className="mx-auto mb-10 max-w-3xl sm:mb-12">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-md border border-accent-brand/40 bg-accent-soft px-3 py-1.5 text-sm font-semibold text-accent-strong">
+            <Sparkles aria-hidden="true" className="size-4" />
+            <span>Arsip prestasi dan rekam jejak juara</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground font-display">
-            Hall of Fame — {data.edition}
+          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
+            Juara {data.edition}
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-text-secondary">
-            Merekam jejak keunggulan rekayasa teknologi dan sportivitas delegasi sekolah serta perguruan tinggi terbaik dari seluruh Indonesia pada edisi sebelumnya.
+          <p className="mt-3 max-w-prose text-sm leading-relaxed text-secondary-foreground">
+            Lihat tim peraih juara pada setiap cabang di {data.edition}.
           </p>
-
-          {/* Kartu Statistik Ringkas Terverifikasi */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-8">
-            <div className="p-3.5 rounded-lg bg-card border border-border text-center shadow-xs">
-              <span className="block text-2xl font-bold font-mono tabular-nums text-primary">
-                {data.stats.totalTeamsRegistered}
-              </span>
-              <span className="text-xs text-muted-foreground mt-0.5 block">Total Tim Bertanding</span>
-            </div>
-            <div className="p-3.5 rounded-lg bg-card border border-border text-center shadow-xs">
-              <span className="block text-2xl font-bold font-mono tabular-nums text-primary">
-                {data.stats.totalInstitutions}
-              </span>
-              <span className="text-xs text-muted-foreground mt-0.5 block">Sekolah & Kampus</span>
-            </div>
-            <div className="p-3.5 rounded-lg bg-card border border-border text-center shadow-xs">
-              <span className="block text-2xl font-bold font-mono tabular-nums text-primary">
-                {data.stats.totalParticipants}
-              </span>
-              <span className="text-xs text-muted-foreground mt-0.5 block">Peserta Terdaftar</span>
-            </div>
-            <div className="p-3.5 rounded-lg bg-card border border-border text-center shadow-xs">
-              <span className="block text-2xl font-bold font-mono tabular-nums text-primary">
-                {data.stats.provincesRepresented.length}
-              </span>
-              <span className="text-xs text-muted-foreground mt-0.5 block">Provinsi Terwakili</span>
-            </div>
-          </div>
         </div>
 
         {/* Filter Tab Kategori Lomba */}
-        <div className="flex items-center justify-center gap-1.5 overflow-x-auto pb-4 mb-8 no-scrollbar">
+        <div role="group" aria-label="Filter kategori juara" className="mb-4 flex flex-wrap gap-2">
           {categories.map((cat) => (
             <button
               key={cat.slug}
-              onClick={() => setSelectedCategory(cat.slug as any)}
-              className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 ${
+              type="button"
+              aria-pressed={selectedCategory === cat.slug}
+              onClick={() => setSelectedCategory(cat.slug)}
+              className={`min-h-11 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors ${
                 selectedCategory === cat.slug
-                  ? 'bg-primary text-white shadow-xs'
-                  : 'bg-card border border-border text-text-secondary hover:border-primary/40 hover:text-foreground'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'border border-border bg-card text-secondary-foreground hover:border-primary/40 hover:text-primary'
               }`}
             >
               {cat.label}
@@ -88,16 +62,19 @@ export const HallOfFameSection: React.FC<HallOfFameSectionProps> = ({ data }) =>
         </div>
 
         {/* Grid Kartu Juara */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <p role="status" aria-live="polite" className="mb-4 text-sm text-muted-foreground">
+          {filteredChampions.length} tim ditampilkan
+        </p>
+        <div id="champion-results" className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {filteredChampions.map((champion) => (
             <ChampionCard key={champion.id} champion={champion} />
           ))}
         </div>
 
         {/* Footer Seksi: Catatan Validasi Arsip Juara */}
-        <div className="mt-12 text-center">
-          <p className="text-xs text-muted-foreground max-w-2xl mx-auto">
-            * Seluruh data pemenang telah melalui validasi sidang dewan juri resmi MRC X dan diterbitkan di bawah pengawasan UKM Robotik Politeknik Negeri Padang.
+        <div className="mt-10">
+          <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
+            Dokumentasi foto pemenang akan ditambahkan setelah arsip resmi tersedia.
           </p>
         </div>
       </div>

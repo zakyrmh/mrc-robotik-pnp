@@ -1,81 +1,75 @@
-import React from 'react';
-import { Calendar, Clock, CheckCircle2, AlertCircle } from 'lucide-react';
+import { AlertCircle, CalendarDays } from 'lucide-react';
+import { DATA_FREEZE_LABEL } from '@/data/event-schedule';
 
-const TIMELINE_STEPS = [
+const timeline = [
   {
-    phase: 'Fase 1: Pendaftaran Awal (Early Bird & Reguler)',
-    date: '1 Desember 2026 – 10 Januari 2027',
-    description: 'Pendaftaran delegasi sekolah dan kampus secara daring melalui portal resmi MRC XI dengan sistem penguncian kuota instan.',
-    status: 'UPCOMING',
+    title: 'Pendaftaran Batch 1',
+    date: 'Tanggal diumumkan',
+    detail: 'Periode pendaftaran gelombang pertama. Informasi biaya dan kuota tersedia sebelum pendaftaran dibuka.',
   },
   {
-    phase: 'Fase 2: Batas Pembekuan Data (H-14)',
-    date: '15 Januari 2027 (Pukul 23:59 WIB)',
-    description: 'Kunci otomatis data seluruh delegasi (nama pembina, ketua, anggota, ejaan sertifikat). Setelah batas ini, data berstatus Read-Only permanen.',
-    status: 'CRITICAL',
+    title: 'Pendaftaran Batch 2',
+    date: 'Tanggal diumumkan',
+    detail: 'Periode pendaftaran gelombang kedua. Kuota mengikuti alokasi dan sisa kuota Batch 1.',
   },
   {
-    phase: 'Fase 3: Technical Meeting Daring',
-    date: '25 Januari 2027',
-    description: 'Penjelasan tata tertib pertandingan, sesi tanya-jawab regulasi arena bersama dewan juri, serta pengundian bagan tanding.',
-    status: 'UPCOMING',
+    title: 'Batas pembekuan data H-14',
+    date: DATA_FREEZE_LABEL,
+    detail: 'Data tim dan anggota dikunci menjadi hanya-baca. Perubahan setelah batas waktu mengikuti proses persetujuan panitia.',
+    critical: true,
   },
   {
-    phase: 'Fase 4: Hari Pertandingan & Meja Registrasi Hybrid',
-    date: 'Februari 2027 (2 Hari Kompetisi Penuh)',
-    description: 'Daftar ulang fisik di Gedung PKM PNP, running test arena, penyisihan grup, babak gugur, dan seremoni penganugerahan juara.',
-    status: 'EVENT',
+    title: 'Technical Meeting',
+    date: 'Tanggal diumumkan',
+    detail: 'Panitia dan dewan juri menjelaskan teknis pertandingan serta menjawab pertanyaan peserta.',
+  },
+  {
+    title: 'Hari pertandingan',
+    date: 'Dua hari · tanggal diumumkan',
+    detail: 'Kompetisi berlangsung di Gedung PKM Politeknik Negeri Padang. Urutan kategori mengikuti jadwal resmi.',
   },
 ];
 
-export const TimelineSection: React.FC = () => {
+export function TimelineSection() {
   return (
-    <section id="jadwal" className="py-16 md:py-24 bg-surface border-b border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl mb-12">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary-soft text-primary mb-3">
-            <Calendar className="w-3.5 h-3.5" />
-            <span>Agenda & Alur Waktu</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground font-display">
-            Jadwal Resmi Kompetisi MRC XI
+    <section id="jadwal" className="border-b border-border bg-secondary py-16 lg:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-10 max-w-3xl sm:mb-12">
+          <p className="mb-3 inline-flex items-center gap-2 rounded-md bg-primary-soft px-3 py-1.5 text-sm font-semibold text-primary">
+            <CalendarDays aria-hidden="true" className="size-4" />
+            Agenda MRC XI
+          </p>
+          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
+            Tahapan kompetisi
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-text-secondary leading-relaxed">
-            Perhatikan batas waktu setiap tahapan krusial, terutama penutupan data H-14 untuk menjaga akurasi data, pencetakan dokumen, dan kelancaran operasional kompetisi.
+          <p className="mt-3 max-w-prose text-sm leading-relaxed text-secondary-foreground">
+            Tanggal pendaftaran, technical meeting, dan pertandingan akan diumumkan panitia. Batas pembekuan data mengikuti jadwal yang dicantumkan di dokumen rancangan MRC XI.
           </p>
         </div>
 
-        <div className="relative border-l-2 border-primary/20 ml-3 sm:ml-4 space-y-8 pb-4">
-          {TIMELINE_STEPS.map((step, idx) => (
-            <div key={idx} className="relative pl-6 sm:pl-8">
-              {/* Timeline marker */}
-              <div className={`absolute -left-[9px] top-1.5 h-4 w-4 rounded-full border-2 bg-white ${
-                step.status === 'CRITICAL' ? 'border-amber-600 ring-4 ring-amber-100' : 'border-primary'
-              }`} />
-
-              <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-primary">
-                    {step.date}
-                  </span>
-                  {step.status === 'CRITICAL' && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                      <AlertCircle className="w-3 h-3 text-amber-600" />
-                      Aturan Wajib Kunci H-14
-                    </span>
-                  )}
-                </div>
-                <h3 className="text-base font-bold text-foreground mt-1.5">
-                  {step.phase}
-                </h3>
-                <p className="text-xs sm:text-sm text-text-secondary mt-2 leading-relaxed">
-                  {step.description}
+        <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {timeline.map((item, index) => (
+            <li key={item.title} className="relative flex h-full gap-4 rounded-xl border border-border bg-card p-5 shadow-xs sm:p-6">
+              <span aria-hidden="true" className={`flex size-9 shrink-0 items-center justify-center rounded-full font-mono text-sm font-bold tabular-nums ${item.critical ? 'bg-accent-soft text-accent-strong' : 'bg-primary-soft text-primary'}`}>
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div>
+                <p className={`text-sm font-semibold ${item.critical ? 'text-accent-strong' : 'text-primary'}`}>
+                  {item.date}
                 </p>
+                <h3 className="mt-1 font-display text-lg font-bold text-foreground">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-secondary-foreground">{item.detail}</p>
+                {item.critical && (
+                  <p className="mt-3 inline-flex items-center gap-2 rounded-md bg-accent-soft px-2.5 py-1.5 text-sm font-semibold text-accent-strong">
+                    <AlertCircle aria-hidden="true" className="size-4" />
+                    Data menjadi hanya-baca
+                  </p>
+                )}
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );
-};
+}
