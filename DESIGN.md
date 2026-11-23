@@ -333,7 +333,8 @@ Pada H-14 (23:59 WIB), seluruh form pengubahan data tim dan dropzone unggah berk
 ### 9.2 Guidelines Framer Motion & Transisi CSS
 
 - **Halaman Publik Landing (`/`):** Diizinkan menggunakan `framer-motion` secara ringan untuk animasi masuk Hero dan FAQ.
-- **Halaman Transaksional (`/keranjang`, `/pembayaran/*`, `/portal/*`, `/admin/*`):** **Dilarang menggunakan `framer-motion`**. Gunakan transisi CSS murni (`transition-all duration-200`) untuk menjaga kecepatan render pada Cloudflare Workers dan perangkat mobile lapangan.
+- **Halaman Transaksional (`/keranjang`, `/pembayaran/*`, `/portal/*`, `/admin/*`):** **Dilarang menggunakan `framer-motion`**. Gunakan transisi CSS sebagai default.
+- **Sidebar Admin:** Gunakan GSAP untuk transisi buka-tutup panel mobile dan perubahan lebar sidebar desktop. Terapkan perubahan langsung saat `prefers-reduced-motion: reduce` aktif.
 
 ---
 
@@ -358,8 +359,10 @@ Aplikasi berjalan di atas **Cloudflare Workers (OpenNext) Free Tier** dengan bat
 | **Mobile Default** | `< 640px` | Katalog 1 kolom, keranjang berbentuk *bottom sheet*, tabel admin `overflow-x-auto`, scanner QR full-width |
 | `sm` | `640px` | Input form berpasangan (Nama & Tanggal Lahir) 2 kolom |
 | `md` | `768px` | Grid katalog lomba 2 kolom per hari pelaksanaan |
-| `lg` | `1024px` | Layout Checkout 2 panel (Form + Sticky Summary), Sidebar Admin tampil |
-| `xl` | `1280px` | Lebar kontainer optimal `max-w-7xl` terpusat |
+| `lg` | `1024px` | Layout Checkout 2 panel (Form + Sticky Summary), navigasi admin lewat tombol hamburger |
+| `xl` | `1280px` | Lebar kontainer optimal `max-w-7xl` terpusat, sidebar admin tampil 256px secara default dan dapat diringkas menjadi deretan ikon selebar 72px |
+
+Di bawah 1280px, panel navigasi admin tertutup secara default dan dibuka lewat tombol hamburger.
 
 ---
 

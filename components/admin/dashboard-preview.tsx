@@ -2,8 +2,7 @@
 
 import { useState } from 'react';
 import {
-  Activity, AlertTriangle, BarChart3, ClipboardCheck, LayoutDashboard, LockKeyhole,
-  Printer, Settings2, Table2, Users, Wallet, Zap,
+  Activity, AlertTriangle, ClipboardCheck, LockKeyhole, Printer, Settings2, Users, Wallet,
 } from 'lucide-react';
 import { DATA_FREEZE_AT, DATA_FREEZE_LABEL } from '@/data/event-schedule';
 import {
@@ -22,12 +21,6 @@ const quotaStatuses = {
   overbooked: { label: 'Melebihi alokasi', color: 'border-[#fecaca] bg-[#fee2e2] text-[#b91c1c]' },
   unconfigured: { label: 'Belum diatur', color: 'border-[#cbd5e1] bg-muted text-[#475569]' },
 };
-const navigation = [
-  { id: 'ringkasan', label: 'Ringkasan', icon: LayoutDashboard },
-  { id: 'kuota', label: 'Kuota kategori', icon: Table2 },
-  { id: 'analitik', label: 'Analitik', icon: BarChart3 },
-  { id: 'aksi', label: 'Aksi cepat', icon: Zap },
-];
 const actions = [
   { label: 'Verifikasi Berkas', icon: ClipboardCheck },
   { label: 'Buka/Tutup Pendaftaran', icon: Settings2 },
@@ -172,26 +165,7 @@ export function DashboardPreview({ categories, scenarios }: {
   ];
 
   return (
-    <div className="min-h-screen bg-surface lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
-      <a href="#ringkasan" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground">
-        Lewati ke ringkasan
-      </a>
-      <aside className="border-b border-border bg-background lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-b-0">
-        <div className="px-4 pt-4 pb-2 lg:px-6 lg:pt-7 lg:pb-6">
-          <p className="font-display text-lg font-bold text-primary">MRC XI 2027</p>
-          <p className="text-sm text-secondary-foreground">Portal panitia</p>
-        </div>
-        <nav aria-label="Seksi dashboard" className="flex flex-wrap gap-1 px-4 pb-3 lg:flex-col lg:px-4">
-          {navigation.map(({ id, label, icon: Icon }) => (
-            <a key={id} href={`#${id}`} className="inline-flex min-h-10 items-center gap-2 rounded-md px-2 text-sm font-medium text-primary hover:bg-primary-soft lg:px-3">
-              <Icon aria-hidden="true" className="size-4 shrink-0" />
-              {label}
-            </a>
-          ))}
-        </nav>
-      </aside>
-
-      <main id="ringkasan" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-[1440px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <main id="ringkasan" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-[1440px] scroll-mt-16 space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 xl:scroll-mt-0">
         <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
           <div>
             <p className="mb-2 text-sm font-semibold text-primary">Preview · Data simulasi</p>
@@ -217,6 +191,12 @@ export function DashboardPreview({ categories, scenarios }: {
             </label>
           </div>
         </header>
+
+        <nav aria-label="Bagian dashboard" className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-primary">
+          <a href="#kuota" className="rounded-sm py-1 underline-offset-4 hover:underline">Kuota kategori</a>
+          <a href="#analitik" className="rounded-sm py-1 underline-offset-4 hover:underline">Analitik</a>
+          <a href="#aksi" className="rounded-sm py-1 underline-offset-4 hover:underline">Aksi cepat</a>
+        </nav>
 
         <div aria-live="polite" className="space-y-3">
           {metrics.overbooked.length > 0 && (
@@ -272,6 +252,5 @@ export function DashboardPreview({ categories, scenarios }: {
           </div>
         </section>
       </main>
-    </div>
   );
 }
