@@ -20,6 +20,13 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Preview dashboard panitia
+
+Jalankan `MRC_ADMIN_PREVIEW=1 pnpm dev`, lalu buka
+[localhost:3000/admin/dashboard](http://localhost:3000/admin/dashboard).
+Gunakan pemilih batch dan skenario untuk meninjau dashboard dengan data simulasi.
+Preview hanya tersedia di server development dengan flag tersebut.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
