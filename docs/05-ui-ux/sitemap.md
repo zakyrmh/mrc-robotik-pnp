@@ -6,6 +6,8 @@
 * **Target Environment:** Cloudflare Workers (OpenNext `@opennextjs/cloudflare`)
 * **Domain Utama:** `mrc.robotik-pnp.com` (SSO Domain Induk: `.robotik-pnp.com`)
 
+Peta berikut menggambarkan target produksi. Saat ini, `/admin/dashboard`, `/admin/pendaftar`, `/admin/verifikasi`, dan `/admin/transaksi` tersedia sebagai pratinjau lokal dengan data simulasi melalui `MRC_ADMIN_PREVIEW=1 pnpm dev`. Pembatas pratinjau mengembalikan HTTP 404 saat flag mati atau aplikasi berjalan di produksi. Lihat [checklist implementasi](../TASK.md) untuk status fitur.
+
 ---
 
 ## 1. Struktur Pohon Halaman (Site Structure Tree)
@@ -26,7 +28,9 @@ mrc.robotik-pnp.com
 └── /admin (Back-Office Panitia)
     ├── /login (Redirect ke https://robotik-pnp.com/login?next=...)
     ├── /dashboard (Metrik Kuota, Pendapatan & Berkas)
+    ├── /pendaftar (Pencarian Tim, Detail Transaksi & Ekspor LPJ)
     ├── /verifikasi (Verifikasi Berkas Pendaftaran & Revisi)
+    ├── /transaksi (Rekonsiliasi Midtrans & ekspor CSV/Excel LPJ)
     ├── /checkin (Meja Scanner QR Presensi Hari-H & Kokarde)
     ├── /diskualifikasi (Pengajuan & Arsip Berita Acara Juri)
     └── /lpj (Client-side Generator Lembar Presensi & Rekap Laporan)
@@ -46,7 +50,9 @@ mrc.robotik-pnp.com
 | `/portal/[token]` | Portal Mandiri Tim | Pembina / Ketua | Portal Token (UUID v4) | CSR Heavy Compute | Member Editor, Browser Image Compressor, Client PDF Generator ID Card, Active Checkbox |
 | `/admin/login` | Portal Auth Admin | Panitia | SSO Redirect | Static | Handshake Redirect ke `robotik-pnp.com/login` |
 | `/admin/dashboard` | Dashboard Overview | Panitia / Juri | SSO Cookie + RLS | Edge SSR | Metric Cards, Realtime Chart Kuota per Batch, Data Freeze Alert |
+| `/admin/pendaftar` | Manajemen Data Pendaftar | Panitia | SSO Cookie + RLS | Data terotorisasi di server, ekspor di browser | Pencarian dan filter tim, detail tagihan, log persetujuan, ekspor CSV dan XLSX |
 | `/admin/verifikasi` | Verifikasi Berkas | Verifikator | SSO (`VERIFICATOR`) | CSR | Split View Document Review, Reject Reason Modal, Approval Trigger |
+| `/admin/transaksi` | Rekonsiliasi Transaksi | Bendahara / Panitia | SSO Cookie + RLS | Data terotorisasi di server, ekspor di browser | Ledger pesanan per order, filter status dan metode, flag PENDING lewat 60 menit, detail tagihan Midtrans, ekspor CSV/XLSX LPJ |
 | `/admin/checkin` | Meja Scanner Presensi | Petugas Check-in | SSO (`CHECKIN_DESK`) | CSR Heavy Compute | Camera Scanner (ZXing/Html5-QRCode), Manual ID Search, Badge Delivery Toggle |
 | `/admin/diskualifikasi` | Berita Acara Juri | Juri / Super Admin | SSO (`SUPER_ADMIN`) | CSR | Form Berita Acara, Private Storage Uploader, Status Lock Override |
 | `/admin/lpj` | Rekap LPJ & Presensi | Sekretariat / Panitia | SSO (`SUPER_ADMIN`) | CSR Heavy Compute | Client-side PDF Generator (Jadwal x Kategori), Export CSV/Excel |

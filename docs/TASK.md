@@ -4,8 +4,8 @@
 
 - **Dokumen ID:** `TASK-MRCXI-2027-001`
 - **Tujuan:** Melacak pekerjaan dari portal informasi publik hingga platform pendaftaran dan operasional kompetisi.
-- **Status saat ini:** Implementasi berfokus pada portal publik; platform event-commerce masih dalam tahap perencanaan.
-- **Terakhir diperbarui:** 22 November 2026
+- **Status saat ini:** Beranda publik dan pratinjau lokal Dashboard, Pendaftar, Verifikasi Berkas, serta Transaksi tersedia. Integrasi event-commerce dan admin produksi masih direncanakan.
+- **Terakhir diperbarui:** 27 November 2026
 
 Status pada tabel dan checklist menunjukkan progres implementasi aplikasi. Keberadaan dokumen desain tidak berarti fitur terkait sudah tersedia di aplikasi.
 
@@ -19,7 +19,7 @@ Status pada tabel dan checklist menunjukkan progres implementasi aplikasi. Keber
 | UI/UX | Selesai | Sitemap, alur pengguna, wireframes, dan design system tersedia. |
 | Keamanan, kepatuhan, dan rencana uji | Selesai | Dokumen tersedia di `06-security-compliance/` dan `07-testing/`; validasi lintas dokumen menjadi pekerjaan tata kelola berikutnya. |
 | Fase 1 — Portal informasi publik | Sedang berjalan | Beranda satu halaman dan seksi utamanya sudah diimplementasikan; halaman detail dan dokumen publik belum dibuat. |
-| Fase 2 — Pendaftaran dan operasional | Belum dimulai | Checkout, portal peserta, integrasi pembayaran, admin, dan operasional hari-H belum tersedia di aplikasi. |
+| Fase 2 — Pendaftaran dan operasional | Pratinjau admin tersedia | Dashboard, Pendaftar, Verifikasi Berkas, dan Transaksi memakai data simulasi. Checkout, portal peserta, integrasi pembayaran, admin produksi, dan operasional hari-H masih direncanakan. |
 
 ## 2. Fase 1 — Portal informasi publik dan arsip juara
 
@@ -60,7 +60,7 @@ Status pada tabel dan checklist menunjukkan progres implementasi aplikasi. Keber
 
 - [ ] Buat migrasi schema `mrc`, relasi, indeks, constraint, dan kebijakan RLS.
 - [ ] Implementasikan reservasi kuota atomik selama 60 menit, idempotensi, dan pelepasan reservasi kedaluwarsa.
-- [ ] Integrasikan Midtrans Snap/Core API dan validasi signature webhook.
+- [ ] Integrasikan Midtrans Core API dan validasi signature webhook.
 - [ ] Implementasikan pencatatan persetujuan legal berversi dan audit log.
 - [ ] Integrasikan Turnstile di alur publik dan verifikasi token di server.
 - [ ] Integrasikan email transaksi dan tautan portal melalui penyedia yang ditetapkan.
@@ -76,11 +76,17 @@ Status pada tabel dan checklist menunjukkan progres implementasi aplikasi. Keber
 
 ### Sprint 2.4 — Admin dan operasional hari-H
 
-- [ ] Implementasikan dashboard, pencarian pendaftar, verifikasi berkas, dan ekspor LPJ.
+- [x] Buat pratinjau lokal Dashboard dengan KPI, grafik, kuota, dan skenario pembekuan H-14.
+- [x] Buat sidebar admin responsif dan pratinjau lokal Pendaftar dengan pencarian, filter, detail tagihan dan persetujuan, serta ekspor simulasi CSV/XLSX.
+- [x] Buat pratinjau lokal Verifikasi Berkas dengan antrean, split view data tim dan pratinjau dokumen, validasi usia di bawah 19 tahun, serta keputusan lolos/revisi (simulasi).
+- [x] Buat pratinjau lokal Transaksi dengan ledger pesanan per order, filter status dan metode, flag PENDING lewat 60 menit, detail tagihan Midtrans dan log persetujuan, serta ekspor simulasi CSV/XLSX LPJ.
+- [ ] Hubungkan Dashboard, Pendaftar, Verifikasi Berkas, dan Transaksi ke SSO, otorisasi, data operasional, dan ekspor LPJ produksi.
 - [ ] Implementasikan check-in QR, pencatatan kehadiran, serta serah-terima kokarde.
 - [ ] Implementasikan pembuatan dan arsip lembar presensi fisik.
 - [ ] Implementasikan pencatatan pelanggaran, keputusan, konflik kepentingan, dan keberatan.
 - [ ] Siapkan alur kasir tiket tribun OTS hanya jika tetap termasuk ruang lingkup aplikasi setelah validasi keputusan bisnis.
+
+> **Catatan rancangan `/admin/transaksi`:** rute dan lingkup halaman merujuk [DESIGN.md](../DESIGN.md) §14 (*Rekonsiliasi Midtrans & ekspor CSV/Excel LPJ*) dan menu sidebar. [PRD](./02-requirements/PRD.md) §4.2 menaruh detail transaksi di `/admin/pendaftar` dan §4.7 menaruh *Manual Sync* di `/admin/pembayaran`. Karena pratinjau ini belum memiliki API pembayaran, halaman hanya menampilkan rekonsiliasi (baca data) dan tidak menyediakan aksi sinkronisasi manual; keputusan tersebut mengikuti dokumen pemilik untuk setiap area.
 
 ### Sprint 2.5 — Verifikasi dan kesiapan rilis
 
