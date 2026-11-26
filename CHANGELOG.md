@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added a development-only admin registrants preview with simulated data, team search, category and status filters, transaction and consent details, and full CSV/XLSX export for LPJ reporting.
 - Added Framer Motion animations to the landing page hero, including staggered entry and interactive CTA feedback.
 - Added smooth anchor scrolling for navbar, hero CTA, and footer section links.
 - Added the MRC logo to the navbar and footer alongside the Politeknik Negeri Padang and UKM Robotik PNP logos.

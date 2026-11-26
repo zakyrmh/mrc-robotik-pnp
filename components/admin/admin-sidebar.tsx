@@ -25,7 +25,7 @@ const groups: { label: string; items: AdminMenuItem[] }[] = [
   {
     label: 'Pendaftaran',
     items: [
-      { label: 'Pendaftar', href: '/admin/pendaftar', icon: ListChecks },
+      { label: 'Pendaftar', href: '/admin/pendaftar', icon: ListChecks, available: true },
       { label: 'Verifikasi berkas', href: '/admin/verifikasi', icon: ClipboardCheck },
       { label: 'Transaksi', href: '/admin/transaksi', icon: Wallet },
     ],
