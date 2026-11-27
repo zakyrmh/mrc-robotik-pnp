@@ -33,9 +33,9 @@ const groups: { label: string; items: AdminMenuItem[] }[] = [
   {
     label: 'Operasional',
     items: [
-      { label: 'Presensi hari-H', href: '/admin/checkin', icon: ScanLine },
-      { label: 'Diskualifikasi', href: '/admin/diskualifikasi', icon: FileWarning },
-      { label: 'Rekap LPJ', href: '/admin/lpj', icon: FileSpreadsheet },
+      { label: 'Presensi hari-H', href: '/admin/checkin', icon: ScanLine, available: true },
+      { label: 'Diskualifikasi', href: '/admin/diskualifikasi', icon: FileWarning, available: true },
+      { label: 'Rekap LPJ', href: '/admin/lpj', icon: FileSpreadsheet, available: true },
     ],
   },
   {

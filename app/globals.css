@@ -113,3 +113,17 @@ section[id] {
     scroll-behavior: auto;
   }
 }
+
+/* Cetak lembar LPJ/Berita Acara: sembunyikan kromium admin, lepaskan bingkai halaman. */
+@media print {
+  aside {
+    display: none;
+  }
+
+  #checkin,
+  #diskualifikasi,
+  #lpj {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+}
