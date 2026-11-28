@@ -3,7 +3,7 @@
 import gsap from 'gsap';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import {
   CalendarDays, ClipboardCheck, CreditCard, FileSpreadsheet, FileWarning, LayoutDashboard,
   ListChecks, LockKeyhole, Menu, PanelLeftClose, PanelLeftOpen, ScanLine, Settings2, Shapes, Wallet, X,
@@ -41,10 +41,10 @@ const groups: { label: string; items: AdminMenuItem[] }[] = [
   {
     label: 'Konfigurasi',
     items: [
-      { label: 'Kategori lomba', href: '/admin/kategori', icon: Shapes },
-      { label: 'Jadwal acara', href: '/admin/timeline', icon: CalendarDays },
-      { label: 'Pembayaran', href: '/admin/pembayaran', icon: CreditCard },
-      { label: 'Pengaturan', href: '/admin/pengaturan', icon: Settings2 },
+      { label: 'Kategori lomba', href: '/admin/kategori', icon: Shapes, available: true },
+      { label: 'Jadwal acara', href: '/admin/timeline', icon: CalendarDays, available: true },
+      { label: 'Pembayaran', href: '/admin/pembayaran', icon: CreditCard, available: true },
+      { label: 'Pengaturan', href: '/admin/pengaturan', icon: Settings2, available: true },
     ],
   },
 ];
@@ -68,8 +68,8 @@ function MenuItem({ item, currentPath, compact, onNavigate }: {
 }) {
   const { label, href, icon: Icon, available } = item;
   const current = currentPath === href;
-  const row = `flex min-h-10 items-center rounded-md text-sm ${compact ? 'justify-center' : 'gap-2.5 px-2.5'}`;
-  const labelClass = compact ? 'sr-only' : 'min-w-0 flex-1';
+  const row = `relative flex min-h-10 items-center rounded-xl text-sm ${compact ? 'justify-center' : 'gap-2.5 px-2.5'}`;
+  const labelClass = compact ? 'sr-only' : 'min-w-0 flex-1 overflow-hidden whitespace-nowrap';
 
   if (!available) {
     return (
@@ -82,7 +82,7 @@ function MenuItem({ item, currentPath, compact, onNavigate }: {
   }
 
   return (
-    <Link href={href} prefetch={false} onClick={onNavigate} title={compact ? label : undefined} aria-current={current ? 'page' : undefined} className={`${row} ${current ? 'bg-primary-soft font-semibold text-primary' : 'text-secondary-foreground hover:bg-muted hover:text-primary'}`}>
+    <Link href={href} prefetch={false} onClick={onNavigate} title={compact ? label : undefined} aria-current={current ? 'page' : undefined} className={`${row} ${current ? 'bg-primary-soft font-semibold text-primary' : 'text-secondary-foreground hover:text-primary'}`}>
       <Icon aria-hidden="true" className="size-4 shrink-0" />
       <span className={labelClass}>{label}</span>
     </Link>
@@ -95,8 +95,22 @@ function AdminMenu({ id, currentPath, compact = false, onNavigate }: {
   compact?: boolean;
   onNavigate?: () => void;
 }) {
+  const navRef = useRef<HTMLElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+
   return (
-    <nav id={id} aria-label="Navigasi admin" className={`pb-5 ${compact ? 'space-y-2 px-3' : 'space-y-4 px-4'}`}>
+    <nav ref={navRef} id={id} aria-label="Navigasi admin" onPointerOver={(event) => {
+      const row = (event.target as HTMLElement).closest('a, [role="link"]');
+      const nav = navRef.current;
+      const pill = pillRef.current;
+      if (!row || !nav || !pill) return;
+      const bounds = row.getBoundingClientRect();
+      const parent = nav.getBoundingClientRect();
+      gsap.to(pill, { x: bounds.left - parent.left, y: bounds.top - parent.top, width: bounds.width, height: bounds.height, opacity: 1, duration: prefersReducedMotion() ? 0 : 0.2, ease: 'power2.out' });
+    }} onPointerLeave={() => {
+      if (pillRef.current) gsap.to(pillRef.current, { opacity: 0, duration: prefersReducedMotion() ? 0 : 0.15 });
+    }} className={`relative pb-5 ${compact ? 'space-y-2 px-3' : 'space-y-4 px-4'}`}>
+      <span ref={pillRef} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 rounded-xl bg-muted opacity-0" />
       <MenuItem item={dashboard} currentPath={currentPath} compact={compact} onNavigate={onNavigate} />
       {groups.map(({ label, items }) => (
         <div key={label} className={compact ? 'border-t border-border pt-2' : undefined}>
@@ -111,11 +125,11 @@ function AdminMenu({ id, currentPath, compact = false, onNavigate }: {
   );
 }
 
-function AdminBrand() {
+function AdminBrand({ compact = false }: { compact?: boolean }) {
   return (
     <span className="flex min-w-0 items-center gap-2.5">
       <Image src="/images/logo-mrc.webp" alt="" width={36} height={36} className="size-9 shrink-0 object-contain" />
-      <span>
+      <span className={compact ? 'sr-only' : 'overflow-hidden whitespace-nowrap'}>
         <span className="block font-display text-base font-bold text-primary">MRC XI 2027</span>
         <span className="block text-xs text-secondary-foreground">Portal panitia</span>
       </span>
@@ -128,6 +142,7 @@ export function AdminSidebar({ currentPath }: { currentPath: AdminMenuItem['href
   const sidebarRef = useRef<HTMLElement>(null);
   const drawerRef = useRef<HTMLDialogElement>(null);
   const drawerClosing = useRef(false);
+  const dragCleanup = useRef<(() => void) | null>(null);
   const toggleLabel = compact ? 'Perluas sidebar' : 'Perkecil sidebar';
   const ToggleIcon = compact ? PanelLeftOpen : PanelLeftClose;
 
@@ -172,7 +187,7 @@ export function AdminSidebar({ currentPath }: { currentPath: AdminMenuItem['href
     });
   }
 
-  function toggleSidebar() {
+  function setSidebarCompact(next: boolean) {
     const sidebar = sidebarRef.current;
     if (!sidebar) return;
 
@@ -182,13 +197,40 @@ export function AdminSidebar({ currentPath }: { currentPath: AdminMenuItem['href
       sidebar.style.removeProperty('width');
     } else {
       gsap.fromTo(sidebar, { width }, {
-        width: compact ? '16rem' : '4.5rem',
+        width: next ? 68 : 260,
         duration: 0.24,
         ease: 'power2.out',
         clearProps: 'width',
       });
     }
-    setCompact(!compact);
+    setCompact(next);
+    try { localStorage.setItem('mrc-admin-sidebar-compact', String(next)); } catch { /* Storage can be unavailable. */ }
+  }
+
+  function startResize(event: PointerEvent<HTMLDivElement>) {
+    if (event.button !== 0 || !sidebarRef.current) return;
+    event.preventDefault();
+    dragCleanup.current?.();
+    const sidebar = sidebarRef.current;
+    gsap.killTweensOf(sidebar);
+    const startX = event.clientX;
+    const startWidth = sidebar.getBoundingClientRect().width;
+    let width = startWidth;
+    const move = (e: globalThis.PointerEvent) => {
+      width = Math.max(68, Math.min(260, startWidth + e.clientX - startX));
+      sidebar.style.width = `${width}px`;
+    };
+    const cleanup = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', finish);
+      window.removeEventListener('pointercancel', finish);
+      dragCleanup.current = null;
+    };
+    const finish = () => { cleanup(); setSidebarCompact(width < 160); };
+    dragCleanup.current = cleanup;
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', finish);
+    window.addEventListener('pointercancel', finish);
   }
 
   useEffect(() => {
@@ -196,9 +238,16 @@ export function AdminSidebar({ currentPath }: { currentPath: AdminMenuItem['href
     const drawer = drawerRef.current;
     if (!sidebar || !drawer) return;
 
+    const restore = requestAnimationFrame(() => {
+      try {
+        if (localStorage.getItem('mrc-admin-sidebar-compact') === 'true') setCompact(true);
+      } catch { /* Use the default when storage is unavailable. */ }
+    });
+
     const desktop = window.matchMedia('(min-width: 80rem)');
     const resetOnResize = () => {
       gsap.killTweensOf(sidebar);
+      dragCleanup.current?.();
       sidebar.style.removeProperty('width');
       if (!desktop.matches || !drawer.open) return;
 
@@ -210,22 +259,26 @@ export function AdminSidebar({ currentPath }: { currentPath: AdminMenuItem['href
 
     desktop.addEventListener('change', resetOnResize);
     return () => {
+      cancelAnimationFrame(restore);
       desktop.removeEventListener('change', resetOnResize);
+      dragCleanup.current?.();
       gsap.killTweensOf([sidebar, drawer]);
     };
   }, []);
 
   return (
-    <aside ref={sidebarRef} className={`sticky top-0 z-20 border-b border-border bg-background xl:h-dvh xl:self-start xl:overflow-x-hidden xl:overflow-y-auto xl:border-r xl:border-b-0 ${compact ? 'xl:w-18' : 'xl:w-64'}`}>
-      <div className="hidden xl:block">
-        <div className={`sticky top-0 z-10 flex items-center bg-background pt-5 pb-4 ${compact ? 'justify-center' : 'justify-between gap-2 px-4'}`}>
-          {!compact && <AdminBrand />}
-          <button type="button" aria-label={toggleLabel} title={toggleLabel} aria-expanded={!compact} aria-controls="admin-desktop-navigation" className={iconButton} onClick={toggleSidebar}>
+    <aside ref={sidebarRef} className={`sticky top-0 z-20 min-w-0 border-b border-border bg-background xl:top-3 xl:m-3 xl:mr-0 xl:h-[calc(100dvh-1.5rem)] xl:self-start xl:rounded-2xl xl:border xl:shadow-soft ${compact ? 'xl:w-[68px]' : 'xl:w-[260px]'}`}>
+      <div className="hidden h-full overflow-y-auto overflow-x-hidden rounded-2xl xl:block">
+        <div className={`sticky top-0 z-10 flex items-center bg-background pt-5 pb-4 ${compact ? 'flex-col justify-center gap-2' : 'justify-between gap-2 px-4'}`}>
+          <AdminBrand compact={compact} />
+          <button type="button" aria-label={toggleLabel} title={toggleLabel} aria-expanded={!compact} aria-controls="admin-desktop-navigation" className={iconButton} onClick={() => setSidebarCompact(!compact)}>
             <ToggleIcon aria-hidden="true" className="size-5" />
           </button>
         </div>
         <AdminMenu id="admin-desktop-navigation" currentPath={currentPath} compact={compact} />
       </div>
+
+      <div aria-hidden="true" onPointerDown={startResize} className="absolute inset-y-4 -right-1 hidden w-2 cursor-ew-resize touch-none rounded-full hover:bg-primary/30 active:bg-primary/50 xl:block" />
 
       <div className="flex min-h-16 items-center justify-between gap-3 px-4 xl:hidden">
         <AdminBrand />

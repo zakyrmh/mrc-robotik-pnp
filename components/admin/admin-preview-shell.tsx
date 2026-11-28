@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { AdminSidebar } from './admin-sidebar';
 
 export function AdminPreviewShell({ currentPath, target, children }: {
-  currentPath: '/admin/dashboard' | '/admin/pendaftar' | '/admin/verifikasi' | '/admin/transaksi' | '/admin/checkin' | '/admin/diskualifikasi' | '/admin/lpj';
+  currentPath: '/admin/dashboard' | '/admin/pendaftar' | '/admin/verifikasi' | '/admin/transaksi' | '/admin/checkin' | '/admin/diskualifikasi' | '/admin/lpj' | '/admin/kategori' | '/admin/timeline' | '/admin/pembayaran' | '/admin/pengaturan';
   target: string;
   children: ReactNode;
 }) {
