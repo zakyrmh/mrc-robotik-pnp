@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import {
   CalendarDays, ClipboardCheck, CreditCard, FileSpreadsheet, FileWarning, LayoutDashboard,
-  ListChecks, LockKeyhole, Menu, PanelLeftClose, PanelLeftOpen, ScanLine, Settings2, Shapes, Wallet, X,
+  ListChecks, LockKeyhole, Menu, PanelLeftClose, PanelLeftOpen, ScanLine, Settings2, Wallet, X,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -41,7 +41,6 @@ const groups: { label: string; items: AdminMenuItem[] }[] = [
   {
     label: 'Konfigurasi',
     items: [
-      { label: 'Kategori lomba', href: '/admin/kategori', icon: Shapes, available: true },
       { label: 'Jadwal acara', href: '/admin/timeline', icon: CalendarDays, available: true },
       { label: 'Pembayaran', href: '/admin/pembayaran', icon: CreditCard, available: true },
       { label: 'Pengaturan', href: '/admin/pengaturan', icon: Settings2, available: true },

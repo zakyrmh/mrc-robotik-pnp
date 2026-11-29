@@ -1,5 +1,3 @@
-export type PaymentEnvironment = 'sandbox' | 'production';
-
 export type PaymentChannelKind = 'QRIS' | 'E-Wallet' | 'Virtual Account' | 'Bill Payment';
 
 export interface PaymentChannel {
@@ -10,16 +8,6 @@ export interface PaymentChannel {
   /** Biaya layanan yang ditampilkan; produksi mengikuti konfigurasi Midtrans. */
   fee: string;
   enabled: boolean;
-}
-
-export interface PaymentOrder {
-  code: string;
-  team: string;
-  category: string;
-  amount: number;
-  method: string;
-  status: 'PAID' | 'PENDING' | 'EXPIRED';
-  syncedAt: string;
 }
 
 /** Simulasi; kanal mengikuti DESIGN §8.3 (QRIS + GoPay + 6 Virtual Account). */
@@ -33,34 +21,3 @@ export const paymentChannelsPreview: PaymentChannel[] = [
   { id: 'mandiri-bill', name: 'Mandiri Bill Payment', kind: 'Bill Payment', provider: 'Company Code + Bill Key', fee: 'Rp 4.000', enabled: true },
   { id: 'permata-va', name: 'Permata Virtual Account', kind: 'Virtual Account', provider: 'Bank Permata', fee: 'Rp 4.000', enabled: true },
 ];
-
-/** Nomor demo untuk tombol sinkronisasi manual (PRD §4.7). */
-export const paymentOrdersPreview: PaymentOrder[] = [
-  {
-    code: 'MRC11-20270215-XYZ12',
-    team: 'GARUDA ROBOTIK',
-    category: 'Line Follower Junior',
-    amount: 154_558,
-    method: 'QRIS',
-    status: 'PAID',
-    syncedAt: '28 Nov 2026 · 14:32 WIB',
-  },
-  {
-    code: 'MRC11-20270214-KL7Q2',
-    team: 'MINANG CYBER',
-    category: 'SoccerBot',
-    amount: 204_500,
-    method: 'BNI Virtual Account',
-    status: 'PENDING',
-    syncedAt: '28 Nov 2026 · 14:33 WIB',
-  },
-];
-
-export const paymentDefaultsPreview = {
-  environment: 'sandbox' as PaymentEnvironment,
-  merchantId: 'G123456789',
-  clientKey: 'SB-Mid-client-DEMO-PREVIEW-8c1f',
-  serverKey: 'SB-Mid-server-DEMO-PREVIEW-4d2a',
-  notificationUrl: 'https://mrc.robotik-pnp.com/api/webhooks/midtrans',
-  expiryMinutes: 60,
-};

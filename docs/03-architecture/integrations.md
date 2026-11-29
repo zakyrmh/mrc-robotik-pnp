@@ -11,6 +11,22 @@
 
 Sistem menggunakan **Midtrans Core API** untuk menangani pembayaran tanpa Snap popup. Seluruh transaksi diinisiasi dari Next.js Server Actions.
 
+### Konfigurasi environment dan Dashboard Midtrans
+
+- **Lokal:** isi `MIDTRANS_ENVIRONMENT=sandbox` dan `MIDTRANS_SERVER_KEY` di `.env.local` dari **Settings → Access Keys** pada lingkungan Sandbox.
+- **Produksi:** setel `MIDTRANS_ENVIRONMENT=production` dan simpan `MIDTRANS_SERVER_KEY` dari lingkungan Production sebagai rahasia server. Gunakan pasangan lingkungan dan key yang sama. Merchant ID dan Client Key tersedia di Dashboard. Get Transaction Status hanya memerlukan Server Key.
+- **Dashboard:** kelola aktivasi kanal di **+ Payment Method** dan URL notifikasi di **Settings → Payment**. Pasang URL notifikasi setelah handler webhook tersedia. Batas bayar adalah aturan checkout MRC yang diterapkan saat membuat tagihan dan reservasi kuota.
+
+Rute `/admin/pembayaran` terbuka dan menyediakan tautan operasional ke Dashboard. Untuk membaca status langsung dari Core API, jalankan dari terminal operator dengan kredensial lingkungan yang sesuai.
+
+```bash
+node --env-file=.env.local scripts/midtrans-status.mjs ORDER_ID
+```
+
+Jika variabel sudah tersedia di environment terminal, jalankan `node scripts/midtrans-status.mjs ORDER_ID`. Perintah ini membaca status di Midtrans. Sinkronisasi ke order MRC menunggu implementasi penyimpanan order dan otorisasi panitia.
+
+[Get Transaction Status](https://docs.midtrans.com/docs/get-status-api-requests) · [Access Keys](https://docs.midtrans.com/docs/midtrans-dashboard-usage) · [Aktivasi kanal](https://docs.midtrans.com/docs/payment-methods) · [Pengaturan notifikasi](https://docs.midtrans.com/docs/payment-settings)
+
 ### 1.1 Konfigurasi Payload Charge Berdasarkan Metode Pembayaran
 
 #### A. Virtual Account Standar (BNI, BRI, Permata, BSI, CIMB Niaga)
@@ -112,6 +128,8 @@ export const checkoutRateLimit = new Ratelimit({
 
 ## 4. Integrasi Database & Storage: Supabase
 
+Lihat [panduan environment Supabase](./supabase-environment.md) untuk konfigurasi client dasar dan uji koneksi.
+
 ### 4.1 Supabase Realtime pada Halaman Pembayaran
 Di halaman `/pembayaran/[order_code]`, client mendengarkan event update pada tabel `mrc.orders`:
 
@@ -162,7 +180,7 @@ export async function middleware(request: NextRequest) {
   const response = NextResponse.next();
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
       cookies: {
         getAll: () => request.cookies.getAll(),

@@ -16,11 +16,6 @@ export interface KategoriLomba {
   active: boolean;
 }
 
-export const kategoriDays = [
-  { id: 'hari-1', label: 'Hari 1 — Sabtu', date: '2027-03-06', summary: 'Line Follower Junior & Sumobot' },
-  { id: 'hari-2', label: 'Hari 2 — Minggu', date: '2027-03-07', summary: 'Line Follower Umum & SoccerBot' },
-] as const satisfies readonly { id: KategoriDay; label: string; date: string; summary: string }[];
-
 /** Simulasi; angka kuota/harga selaras BRD §3 dan data/admin-dashboard-preview.ts. */
 export const kategoriPreview: KategoriLomba[] = [
   {

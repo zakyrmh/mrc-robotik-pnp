@@ -105,17 +105,18 @@ Admin Panel terintegrasi penuh melalui SSO `robotik-pnp.com`. Struktur modul dis
 * **Check-in Per-Personil & Kokarde:** Menandai Kehadiran fisik per `person_id` dan penyerahan Kokarde Fisik (mencatat jika pembina diwakilkan oleh ketua tim).
 * **Upload Scan LPJ Basah:** Mengunggah hasil scan lembar presensi fisik basah yang telah ditandatangani di meja registrasi per kategori.
 
-### 4.5. Manajemen Kategori Lomba (`/admin/kategori`)
-* **CRUD Kategori:** Mengatur Nama Kategori, Biaya Pendaftaran, Target Kuota, Deskripsi, dan Status Aktif/Non-Aktif.
+### 4.5. Manajemen Kategori Lomba (`/admin/pengaturan#kategori-lomba`)
+* **Katalog publik:** Informasi kategori lomba tersedia di beranda pada bagian Kategori Lomba.
+* **CRUD Kategori:** Super Admin mengelola data kategori dan statusnya melalui Pengaturan. Harga, kuota, dan jadwal per batch juga tersedia di `/admin/pengaturan`.
 * **Jadwal Event:** Pengelompokan Hari-1 (LF Junior & Sumobot) dan Hari-2 (LF Umum & SoccerBot).
 
 ### 4.6. Timeline Acara & Pengaturan (`/admin/timeline`)
-* **Rentang Waktu:** Pengaturan tanggal buka/tutup Pendaftaran Batch 1, Batch 2, Technical Meeting, dan Event Date.
+* **Jadwal:** Tanggal buka dan tutup tiap batch serta batas pembekuan dibaca dari Pengaturan. Super Admin mengelola technical meeting dan rundown pertandingan di Jadwal Acara. Agenda tayang edisi aktif tampil di bagian jadwal beranda.
 * **Data Freeze Override:** Sakelar darurat untuk mengizinkan perubahan data khusus (*Emergency Change Request*) dengan pencatatan otomatis di `mrc.audit_logs`.
 
 ### 4.7. Configuration & Payment Gateway (`/admin/pembayaran`)
-* **Midtrans Settings:** Manajemen Snap Server Key, Client Key, Environment (Sandbox/Production).
-* **Manual Sync:** Tombol sinkronisasi manual status transaksi ke API Midtrans jika terjadi hambatan Webhook.
+* **Midtrans Settings:** Kredensial dan lingkungan Core API di environment server. Aktivasi kanal dan URL notifikasi di Dashboard Midtrans.
+* **Manual Sync:** Sinkronisasi order ke Core API saat webhook bermasalah memerlukan akses panitia. Selama halaman terbuka, pemeriksaan transaksi tersedia melalui Dashboard Midtrans dan perintah baca dari terminal operator.
 
 ---
 

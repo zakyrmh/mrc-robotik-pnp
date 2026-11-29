@@ -15,6 +15,7 @@ Dokumentasi ini mencakup kebutuhan bisnis, rancangan produk dan sistem, kebijaka
 |  | [SRS](./02-requirements/SRS.md) | Kebutuhan fungsional dan nonfungsional sistem. |
 | Arsitektur | [SAD](./03-architecture/SAD.md) | Batas sistem, arsitektur, keputusan desain, dan deployment. |
 |  | [Integrasi eksternal](./03-architecture/integrations.md) | Kontrak dan konfigurasi layanan eksternal yang direncanakan. |
+|  | [Environment Supabase](./03-architecture/supabase-environment.md) | Konfigurasi lokal dan produksi, penggunaan client, dan uji koneksi. |
 | Data | [Model basis data dan ERD](./04-data/database_design_erd.md) | Entitas, relasi, skema, dan aturan integritas data. |
 | UI/UX | [Sitemap](./05-ui-ux/sitemap.md) | Struktur halaman dan navigasi produk. |
 |  | [User flows](./05-ui-ux/user_flows.md) | Alur peserta, pembina, dan operasional panitia. |

@@ -15,7 +15,7 @@ export interface BatchWindow {
   endDate: string;
 }
 
-/** Simulasi; selaras `data/admin-timeline-preview.ts` (PRD §4.6). Rentang waktu dikelola di `/admin/timeline`. */
+/** Rentang waktu contoh untuk pratinjau pengaturan. */
 export const batchWindowsPreview: BatchWindow[] = [
   { number: 1, startDate: '2027-02-01', endDate: '2027-02-14' },
   { number: 2, startDate: '2027-02-15', endDate: '2027-02-28' },

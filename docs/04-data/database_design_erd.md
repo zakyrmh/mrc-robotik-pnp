@@ -558,45 +558,19 @@ SELECT cron.schedule(
 
 ### 5.3 Rollover Kuota Batch 1 ke Batch 2 Otomatis
 
-Menggabungkan sisa kuota Batch 1 ke Batch 2 saat periode Batch 1 berakhir:
+Di Pengaturan, Super Admin memasukkan total kuota kategori dan alokasi awal Batch 1. Alokasi awal Batch 2 dihitung dari selisih keduanya dan disimpan sebagai `quota_allocated` Batch 2. Total kuota kategori adalah jumlah alokasi kedua batch.
 
-```
-CREATE OR REPLACE FUNCTION mrc.fn_rollover_batch_quota()
-RETURNS VOID
-LANGUAGE plpgsql
-SECURITY DEFINER
-AS $$
-DECLARE
-    r_cat RECORD;
-    v_b1_id UUID;
-    v_b2_id UUID;
-    v_unused_quota INT;
-BEGIN
-    FOR r_cat IN SELECT id FROM mrc.categories WHERE is_active = true
-    LOOP
-        -- Ambil Batch 1 yang baru saja berakhir
-        SELECT id, (quota_allocated - quota_paid - quota_reserved)
-        INTO v_b1_id, v_unused_quota
-        FROM mrc.batch_configs
-        WHERE category_id = r_cat.id AND batch_number = 1 AND end_date <= now();
+Setelah Batch 1 tutup, job `mrc-rollover-batch-quota` berjalan setiap menit selama Batch 2 belum berakhir. Fungsi mengunci baris kedua batch dan memindahkan slot bebas (`quota_allocated - quota_paid - quota_reserved`) untuk kategori dan edisi aktif. Slot dengan reservasi pembayaran tetap ditahan sampai dibayar atau dilepas oleh pembersihan reservasi. Jumlah alokasi kedua batch tetap sama dan tarif slot yang dialihkan mengikuti tarif Batch 2.
 
-        -- Jika ada sisa kuota Batch 1 dan Batch 2 tersedia
-        IF v_unused_quota > 0 THEN
-            SELECT id INTO v_b2_id 
-            FROM mrc.batch_configs 
-            WHERE category_id = r_cat.id AND batch_number = 2;
+Implementasi dan jadwal job tersedia di [migrasi rollover kuota](../../supabase/migrations/20261129000100_schedule_batch_quota_rollover.sql).
 
-            IF v_b2_id IS NOT NULL THEN
-                -- Pindahkan alokasi kuota ke Batch 2
-                UPDATE mrc.batch_configs SET quota_allocated = quota_allocated + v_unused_quota WHERE id = v_b2_id;
-                UPDATE mrc.batch_configs SET quota_allocated = quota_allocated - v_unused_quota WHERE id = v_b1_id;
-            END IF;
-        END IF;
-    END LOOP;
-END;
-$$;
+### 5.4 Soft-delete edisi dan kategori
 
-```
+Kolom `deleted_at` menandai arsip pada `mrc.competition_editions`, `mrc.categories`, `mrc.batch_configs`, dan `mrc.teams`. Aksi Super Admin mengarsipkan anak dari edisi atau kategori dalam satu transaksi, menutup jalur reservasi, dan mencatat audit. Relasi tetap utuh agar order campuran, pembayaran, dan riwayat persetujuan dapat ditelusuri. [Migrasi edit dan soft-delete](../../supabase/migrations/20261129000200_edit_and_soft_delete_editions.sql)
+
+### 5.5 Agenda acara per edisi
+
+`mrc.event_agenda` merujuk `mrc.competition_editions` dan menyimpan bagian acara, judul, tanggal, jam, lokasi, catatan, status publikasi, dan waktu arsip. RLS membatasi akses publik ke agenda tayang dari edisi aktif. Mutasi memerlukan Super Admin dan mencatat audit dalam transaksi yang sama. Jadwal pendaftaran tetap berasal dari `mrc.batch_configs`. [Migrasi agenda](../../supabase/migrations/20261129000300_manage_event_schedule.sql)
 
 ## 6. Aturan Keamanan Row Level Security (RLS)
 

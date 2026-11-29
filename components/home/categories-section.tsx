@@ -1,4 +1,5 @@
-import { ArrowUpRight, Cpu, FileText } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, ArrowUpRight, Cpu, FileText } from 'lucide-react';
 
 interface Category {
   id: string;
@@ -149,6 +150,11 @@ export function CategoriesSection() {
             Kuota di bawah ini adalah target pendaftaran MRC XI. Spesifikasi berdasarkan rulebook MRC X. Jadwal dan sisa kuota akan diumumkan panitia.
           </p>
         </div>
+
+        <Link href="/keranjang" className="mb-8 inline-flex min-h-11 items-center gap-2 rounded-md border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-primary-soft">
+          Coba keranjang pendaftaran
+          <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
 
         <div className="space-y-10">
           {competitionDays.map((day) => (

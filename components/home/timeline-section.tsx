@@ -1,34 +1,47 @@
-import { AlertCircle, CalendarDays } from 'lucide-react';
-import { DATA_FREEZE_LABEL } from '@/data/event-schedule';
+import { CalendarDays } from 'lucide-react';
+import { connection } from 'next/server';
+import { Suspense } from 'react';
+import { formatAgendaDate } from '@/lib/event-agenda';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 
-const timeline = [
-  {
-    title: 'Pendaftaran Batch 1',
-    date: 'Tanggal diumumkan',
-    detail: 'Periode pendaftaran gelombang pertama. Informasi biaya dan kuota tersedia sebelum pendaftaran dibuka.',
-  },
-  {
-    title: 'Pendaftaran Batch 2',
-    date: 'Tanggal diumumkan',
-    detail: 'Periode pendaftaran gelombang kedua. Kuota mengikuti alokasi dan sisa kuota Batch 1.',
-  },
-  {
-    title: 'Batas pembekuan data H-14',
-    date: DATA_FREEZE_LABEL,
-    detail: 'Data tim dan anggota dikunci menjadi hanya-baca. Perubahan setelah batas waktu mengikuti proses persetujuan panitia.',
-    critical: true,
-  },
-  {
-    title: 'Technical Meeting',
-    date: 'Tanggal diumumkan',
-    detail: 'Panitia dan dewan juri menjelaskan teknis pertandingan serta menjawab pertanyaan peserta.',
-  },
-  {
-    title: 'Hari pertandingan',
-    date: 'Dua hari · tanggal diumumkan',
-    detail: 'Kompetisi berlangsung di Gedung PKM Politeknik Negeri Padang. Urutan kategori mengikuti jadwal resmi.',
-  },
-];
+async function PublishedAgenda() {
+  await connection();
+
+  const { data, error } = await (async () => {
+    try {
+      return await createSupabaseServerClient()
+        .from('event_agenda')
+        .select('id, title, start_date, end_date, clock, location, note')
+        .eq('is_published', true)
+        .order('start_date').order('id')
+        .abortSignal(AbortSignal.timeout(5000));
+    } catch {
+      return { data: null, error: true };
+    }
+  })();
+
+  if (error || !data) {
+    return <p className="text-sm text-secondary-foreground">Jadwal belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.</p>;
+  }
+  if (!data.length) {
+    return <p className="text-sm text-secondary-foreground">Panitia belum memublikasikan jadwal acara.</p>;
+  }
+
+  return (
+    <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {data.map((item) => (
+        <li key={item.id} className="rounded-xl border border-border bg-card p-5 shadow-xs sm:p-6">
+          <p className="text-sm font-semibold text-primary">
+            {formatAgendaDate(item.start_date, item.end_date)}{item.clock && ` · ${item.clock}`}
+          </p>
+          <h3 className="mt-1 font-display text-lg font-bold text-foreground">{item.title}</h3>
+          {item.location && <p className="mt-2 text-sm font-medium text-foreground">{item.location}</p>}
+          {item.note && <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-secondary-foreground">{item.note}</p>}
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 export function TimelineSection() {
   return (
@@ -42,33 +55,10 @@ export function TimelineSection() {
           <h2 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
             Tahapan kompetisi
           </h2>
-          <p className="mt-3 max-w-prose text-sm leading-relaxed text-secondary-foreground">
-            Tanggal pendaftaran, technical meeting, dan pertandingan akan diumumkan panitia. Batas pembekuan data mengikuti jadwal yang dicantumkan di dokumen rancangan MRC XI.
-          </p>
         </div>
-
-        <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {timeline.map((item, index) => (
-            <li key={item.title} className="relative flex h-full gap-4 rounded-xl border border-border bg-card p-5 shadow-xs sm:p-6">
-              <span aria-hidden="true" className={`flex size-9 shrink-0 items-center justify-center rounded-full font-mono text-sm font-bold tabular-nums ${item.critical ? 'bg-accent-soft text-accent-strong' : 'bg-primary-soft text-primary'}`}>
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <div>
-                <p className={`text-sm font-semibold ${item.critical ? 'text-accent-strong' : 'text-primary'}`}>
-                  {item.date}
-                </p>
-                <h3 className="mt-1 font-display text-lg font-bold text-foreground">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-secondary-foreground">{item.detail}</p>
-                {item.critical && (
-                  <p className="mt-3 inline-flex items-center gap-2 rounded-md bg-accent-soft px-2.5 py-1.5 text-sm font-semibold text-accent-strong">
-                    <AlertCircle aria-hidden="true" className="size-4" />
-                    Data menjadi hanya-baca
-                  </p>
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
+        <Suspense fallback={<p role="status" className="text-sm text-secondary-foreground">Memuat jadwal acara…</p>}>
+          <PublishedAgenda />
+        </Suspense>
       </div>
     </section>
   );
