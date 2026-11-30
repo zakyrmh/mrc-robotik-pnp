@@ -22,11 +22,11 @@ export async function checkEditionAdmin() {
   if (!token) return { status: 'signed-out' } as const;
 
   try {
-    const { data: { user }, error } = await createSupabaseServerClient().auth.getUser(token);
-    if (error?.status && error.status >= 500) return { status: 'unavailable' } as const;
+    const supabase = createSupabaseServerClient(token);
+    const { data: { user }, error } = await supabase.auth.getUser(token);
+    if (error && (!error.status || error.status >= 500)) return { status: 'unavailable' } as const;
     if (!user) return { status: 'signed-out' } as const;
 
-    const supabase = createSupabaseServerClient(token);
     const { data: profile, error: profileError } = await supabase
       .from('admin_profiles')
       .select('user_id')

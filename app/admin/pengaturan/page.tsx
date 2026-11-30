@@ -63,7 +63,7 @@ async function EditionSettings() {
   if (admin.status === 'signed-out') {
     return (
       <section className={`${panel} max-w-lg`}>
-        <h2 className="font-display font-bold">Masuk sebagai Super Admin</h2>
+        <h2 className="font-display text-lg font-bold">Masuk sebagai Super Admin</h2>
         {localEditionLoginEnabled() ? <LocalEditionLogin /> : (
           <a className="inline-flex min-h-10 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground" href={signInUrl}>
             Masuk lewat Robotik PNP
@@ -87,6 +87,7 @@ async function EditionSettings() {
 
   const { data: editions, error } = await admin.supabase.from('competition_editions')
     .select(`id, edition_code, name, is_active, data_freeze_at,
+      batch1_start_at, batch1_end_at, batch2_start_at, batch2_end_at,
       categories (id, name, is_active, min_age_years, max_age_years, max_members_per_team,
         batch_configs (batch_number, price, quota_allocated, quota_reserved, quota_paid, start_date, end_date))`)
     .is('deleted_at', null)
@@ -113,15 +114,32 @@ async function EditionSettings() {
         const categories = edition.categories.filter((category) => category.is_active);
         const ready = categories.length > 0 && categories.every((category) =>
           [1, 2].every((batch) => category.batch_configs.some((entry) => entry.batch_number === batch)));
+        const hasSchedule = Boolean(
+          edition.batch1_start_at && edition.batch1_end_at && edition.batch2_start_at && edition.batch2_end_at,
+        );
         return (
           <section key={edition.id} className={panel} aria-labelledby={`edition-${edition.id}`}>
             <header className="space-y-1">
               <p className="text-sm text-secondary-foreground">{edition.edition_code} · {edition.is_active ? 'Aktif' : 'Nonaktif'}</p>
               <h3 id={`edition-${edition.id}`} className="font-display text-lg font-bold">{edition.name}</h3>
               <p className="text-sm text-secondary-foreground">Batas pembekuan data {dateTime.format(new Date(edition.data_freeze_at))} WIB</p>
+              {hasSchedule && (
+                <div className="space-y-0.5 pt-1 text-sm text-secondary-foreground">
+                  <p>
+                    Batch 1: <time dateTime={edition.batch1_start_at!}>{dateTime.format(new Date(edition.batch1_start_at!))} WIB</time>
+                    {' – '}
+                    <time dateTime={edition.batch1_end_at!}>{dateTime.format(new Date(edition.batch1_end_at!))} WIB</time>
+                  </p>
+                  <p>
+                    Batch 2: <time dateTime={edition.batch2_start_at!}>{dateTime.format(new Date(edition.batch2_start_at!))} WIB</time>
+                    {' – '}
+                    <time dateTime={edition.batch2_end_at!}>{dateTime.format(new Date(edition.batch2_end_at!))} WIB</time>
+                  </p>
+                </div>
+              )}
             </header>
             <details className="space-y-4 rounded-md border border-border p-3">
-              <summary className="cursor-pointer font-medium">Edit edisi</summary>
+              <summary className="cursor-pointer font-medium">Edit edisi & jadwal pendaftaran</summary>
               <DraftEditionForm edition={edition} />
             </details>
             {edition.categories.map((category) => (
@@ -139,12 +157,16 @@ async function EditionSettings() {
                 </details>
               </details>
             ))}
+            {hasSchedule ? (
+              <details className="space-y-4 rounded-md border border-border p-3">
+                <summary className="cursor-pointer font-medium">Tambah kategori lomba</summary>
+                <CategorySetupForm edition={edition.id} />
+              </details>
+            ) : (
+              <p className="text-sm text-secondary-foreground">Atur jadwal pendaftaran Batch 1 dan Batch 2 pada &ldquo;Edit edisi &amp; jadwal pendaftaran&rdquo; sebelum menambahkan kategori.</p>
+            )}
             {!edition.is_active && (
               <>
-                <details className="space-y-4 rounded-md border border-border p-3">
-                  <summary className="cursor-pointer font-medium">Tambah kategori dan batch</summary>
-                  <CategorySetupForm edition={edition.id} />
-                </details>
                 {activeEdition ? (
                   <p className="text-sm text-secondary-foreground">Edisi {activeEdition.edition_code} masih aktif.</p>
                 ) : ready ? (

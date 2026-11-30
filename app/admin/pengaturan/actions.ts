@@ -71,23 +71,39 @@ export async function saveEdition(_previous: Result, form: FormData): Promise<Re
         p_code: field(form, 'code').toUpperCase(),
         p_name: field(form, 'name'),
         p_freeze_at: jakartaDate(form, 'freeze'),
+        p_batch1_start: jakartaDate(form, 'batch1Start'),
+        p_batch1_end: jakartaDate(form, 'batch1End'),
+        p_batch2_start: jakartaDate(form, 'batch2Start'),
+        p_batch2_end: jakartaDate(form, 'batch2End'),
       });
       if (error) return {
         ok: false,
-        message: error.code === '23505' ? 'Kode edisi sudah digunakan.' : 'Draf gagal disimpan. Periksa kode, nama, dan batas pembekuan data.',
+        message: error.code === '23505' ? 'Kode edisi sudah digunakan.' : 'Draf gagal disimpan. Periksa kode, nama, jadwal batch berurutan, dan batas pembekuan data.',
       };
     } else if (intent === 'edit-edition') {
       const freeze = jakartaDate(form, 'freeze');
+      const batch1Start = jakartaDate(form, 'batch1Start');
+      const batch1End = jakartaDate(form, 'batch1End');
+      const batch2Start = jakartaDate(form, 'batch2Start');
+      const batch2End = jakartaDate(form, 'batch2End');
       if (field(form, 'freeze') && !freeze) return { ok: false, message: 'Periksa tanggal pembekuan data.' };
+      if ((field(form, 'batch1Start') && !batch1Start) || (field(form, 'batch1End') && !batch1End)
+        || (field(form, 'batch2Start') && !batch2Start) || (field(form, 'batch2End') && !batch2End)) {
+        return { ok: false, message: 'Periksa format jadwal pendaftaran.' };
+      }
       const { error } = await supabase.rpc('update_edition_details', {
         p_edition: field(form, 'edition'),
         p_code: field(form, 'code').toUpperCase(),
         p_name: field(form, 'name'),
         p_freeze_at: freeze,
+        p_batch1_start: batch1Start,
+        p_batch1_end: batch1End,
+        p_batch2_start: batch2Start,
+        p_batch2_end: batch2End,
       });
       if (error) return {
         ok: false,
-        message: error.code === '23505' ? 'Kode edisi sudah digunakan.' : 'Edisi gagal diubah. Periksa kode, nama, dan batas pembekuan.',
+        message: error.code === '23505' ? 'Kode edisi sudah digunakan.' : 'Edisi gagal diubah. Periksa kode, nama, jadwal batch berurutan, dan batas pembekuan.',
       };
     } else if (intent === 'delete-edition' || intent === 'delete-category') {
       const category = field(form, 'category');
@@ -101,10 +117,11 @@ export async function saveEdition(_previous: Result, form: FormData): Promise<Re
       if (error) return { ok: false, message: 'Penghapusan gagal. Muat ulang halaman dan coba lagi.' };
     } else if (intent === 'category' || intent === 'edit-category') {
       const maxAge = field(form, 'maxAge');
+      const parsedMaxAge = maxAge ? numberField(form, 'maxAge') : null;
       const minAge = numberField(form, 'minAge');
       const maxMembers = numberField(form, 'members');
       if (!Number.isInteger(minAge) || !Number.isInteger(maxMembers)
-        || (maxAge && !Number.isInteger(numberField(form, 'maxAge')))) {
+        || (maxAge && !Number.isInteger(parsedMaxAge))) {
         return { ok: false, message: 'Usia dan ukuran tim harus berupa bilangan bulat.' };
       }
 
@@ -113,7 +130,7 @@ export async function saveEdition(_previous: Result, form: FormData): Promise<Re
         p_category: field(form, 'category') || null,
         p_name: field(form, 'name'),
         p_min_age: minAge,
-        p_max_age: maxAge ? numberField(form, 'maxAge') : null,
+        p_max_age: parsedMaxAge,
         p_max_members: maxMembers,
       };
       if (intent === 'edit-category') {
@@ -130,23 +147,25 @@ export async function saveEdition(_previous: Result, form: FormData): Promise<Re
             batch_number: batch,
             price: numberField(form, `price${batch}`),
             quota_allocated: quota,
-            start_date: jakartaDate(form, `start${batch}`),
-            end_date: jakartaDate(form, `end${batch}`),
           };
         });
+        if (batches.some((batch) => batch.price === null)) {
+          return { ok: false, message: 'Harga batch harus berupa angka valid (maksimal 2 desimal).' };
+        }
         const { error } = await supabase.rpc('save_edition_category', { ...details, p_batches: batches });
-        if (error) return { ok: false, message: 'Kategori gagal disimpan. Periksa data dan pastikan kedua jadwal batch berurutan serta berakhir sebelum batas pembekuan.' };
+        if (error) return { ok: false, message: 'Kategori gagal disimpan. Pastikan jadwal pendaftaran edisi sudah diatur serta harga dan kuota valid.' };
       }
-    } else if (intent === 'activate' && field(form, 'confirm') === 'on') {
+    } else if (intent === 'activate') {
+      if (field(form, 'confirm') !== 'on') return { ok: false, message: 'Konfirmasi aktivasi sebelum melanjutkan.' };
       const { error } = await supabase.rpc('activate_edition', { p_edition: field(form, 'edition') });
       if (error) return { ok: false, message: 'Edisi belum dapat diaktifkan. Pastikan batch lengkap, periode belum berakhir, dan tidak ada edisi lain yang aktif.' };
     } else {
-      return { ok: false, message: 'Konfirmasi aktivasi sebelum melanjutkan.' };
+      return { ok: false, message: 'Aksi tidak dikenali.' };
     }
 
     revalidatePath('/admin/pengaturan');
     revalidatePath('/admin/timeline');
-    if (intent === 'activate' || intent === 'delete-edition') revalidatePath('/');
+    if (intent === 'activate' || intent === 'edit-edition' || intent === 'delete-edition') revalidatePath('/');
     const messages: Record<string, string> = {
       draft: 'Draf edisi tersimpan.',
       'edit-edition': 'Data edisi berhasil diubah.',

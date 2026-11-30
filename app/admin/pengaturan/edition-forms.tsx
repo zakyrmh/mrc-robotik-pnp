@@ -35,17 +35,22 @@ function Field({ label, ...props }: ComponentProps<'input'> & { label: string })
   );
 }
 
-function Form({ action = saveEdition, label, buttonClassName = submit, children }: {
+function Form({ action = saveEdition, label, buttonClassName = submit, onSuccess, children }: {
   action?: typeof saveEdition;
   label: string;
   buttonClassName?: string;
+  onSuccess?: () => void;
   children?: ReactNode;
 }) {
   const [, formAction, pending] = useActionState<null, FormData>(async (_, form) => {
     try {
       const result = await action(null, form);
-      if (result?.ok) toast.success(result.message);
-      else if (result) toast.error(result.message, { duration: 8000 });
+      if (result?.ok) {
+        toast.success(result.message);
+        onSuccess?.();
+      } else if (result) {
+        toast.error(result.message, { duration: 8000 });
+      }
     } catch {
       const message = 'Hasil aksi belum dapat dikonfirmasi. Muat ulang halaman sebelum mencoba lagi.';
       toast.error(message, { duration: 8000 });
@@ -73,7 +78,16 @@ export function LocalEditionLogin() {
 }
 
 export function DraftEditionForm({ edition }: {
-  edition?: { id: string; edition_code: string; name: string };
+  edition?: {
+    id: string;
+    edition_code: string;
+    name: string;
+    data_freeze_at?: string;
+    batch1_start_at?: string | null;
+    batch1_end_at?: string | null;
+    batch2_start_at?: string | null;
+    batch2_end_at?: string | null;
+  };
 }) {
   return (
     <Form label={edition ? 'Simpan data edisi' : 'Simpan draf'}>
@@ -82,8 +96,20 @@ export function DraftEditionForm({ edition }: {
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Kode edisi" name="code" maxLength={20} placeholder="MRC-2027" defaultValue={edition?.edition_code} required />
         <Field label="Nama edisi" name="name" maxLength={100} defaultValue={edition?.name} required />
-        <Field label={edition ? "Batas pembekuan baru (WIB, opsional)" : "Batas pembekuan data (WIB)"} type="datetime-local" name="freeze" required={!edition} />
+        <Field
+          label={edition ? 'Batas pembekuan baru (WIB, opsional)' : 'Batas pembekuan data (WIB)'}
+          type="datetime-local"
+          name="freeze"
+          required={!edition}
+        />
       </div>
+      <fieldset className="grid gap-3 rounded-md border border-border p-3 sm:grid-cols-2">
+        <legend className="px-1 text-sm font-semibold">Jadwal pendaftaran (berlaku untuk semua kategori)</legend>
+        <Field label="Batch 1 Buka (WIB)" type="datetime-local" name="batch1Start" defaultValue={dateInput(edition?.batch1_start_at ?? undefined)} required />
+        <Field label="Batch 1 Tutup (WIB)" type="datetime-local" name="batch1End" defaultValue={dateInput(edition?.batch1_end_at ?? undefined)} required />
+        <Field label="Batch 2 Buka (WIB)" type="datetime-local" name="batch2Start" defaultValue={dateInput(edition?.batch2_start_at ?? undefined)} required />
+        <Field label="Batch 2 Tutup (WIB)" type="datetime-local" name="batch2End" defaultValue={dateInput(edition?.batch2_end_at ?? undefined)} required />
+      </fieldset>
     </Form>
   );
 }
@@ -100,7 +126,13 @@ export function CategorySetupForm({ edition, category }: { edition: string; cate
   const split = splitBatchQuota(totalQuota, batch1Quota);
 
   return (
-    <Form label={category ? 'Simpan perubahan' : 'Tambah kategori'}>
+    <Form
+      label={category ? 'Simpan perubahan' : 'Tambah kategori'}
+      onSuccess={category ? undefined : () => {
+        setTotalQuota('');
+        setBatch1Quota('');
+      }}
+    >
       <input type="hidden" name="intent" value="category" />
       <input type="hidden" name="edition" value={edition} />
       {category && <input type="hidden" name="category" value={category.id} />}
@@ -142,8 +174,6 @@ export function CategorySetupForm({ edition, category }: { edition: string; cate
                 </output>
               </div>
             )}
-            <Field label="Buka (WIB)" name={`start${number}`} type="datetime-local" defaultValue={dateInput(batch?.start_date)} required />
-            <Field label="Tutup (WIB)" name={`end${number}`} type="datetime-local" defaultValue={dateInput(batch?.end_date)} required />
           </fieldset>
         );
       })}

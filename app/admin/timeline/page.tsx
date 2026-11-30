@@ -47,7 +47,7 @@ async function EditionSchedule({ searchParams }: { searchParams: PageProps<'/adm
 
   const { edisi } = await searchParams;
   const { data: editions, error } = await admin.supabase.from('competition_editions')
-    .select('id, edition_code, name, is_active, data_freeze_at')
+    .select('id, edition_code, name, is_active, data_freeze_at, batch1_start_at, batch1_end_at, batch2_start_at, batch2_end_at')
     .is('deleted_at', null).order('is_active', { ascending: false }).order('created_at', { ascending: false });
   if (error || !editions) return <ScheduleUnavailable message="Daftar edisi belum dapat dimuat." />;
   if (!editions.length) {
@@ -60,18 +60,14 @@ async function EditionSchedule({ searchParams }: { searchParams: PageProps<'/adm
   }
 
   const edition = editions.find((entry) => entry.id === edisi) ?? editions[0];
-  const [agendaResult, registrationResult] = await Promise.all([
-    admin.supabase.from('event_agenda').select(agendaColumns).eq('edition_id', edition.id)
-      .order('start_date').order('id').overrideTypes<AgendaEntry[], { merge: false }>(),
-    admin.supabase.from('categories')
-      .select('id, name, batch_configs (batch_number, start_date, end_date)')
-      .eq('edition_id', edition.id).eq('is_active', true).order('name')
-      .order('batch_number', { referencedTable: 'batch_configs' }),
-  ]);
-  if (agendaResult.error || registrationResult.error) return <ScheduleUnavailable message="Jadwal edisi belum dapat dimuat." />;
+  const agendaResult = await admin.supabase.from('event_agenda').select(agendaColumns).eq('edition_id', edition.id)
+    .order('start_date').order('id').overrideTypes<AgendaEntry[], { merge: false }>();
+  if (agendaResult.error) return <ScheduleUnavailable message="Jadwal edisi belum dapat dimuat." />;
 
   const agenda = agendaResult.data ?? [];
-  const categories = registrationResult.data ?? [];
+  const hasBatchSchedule = Boolean(
+    edition.batch1_start_at && edition.batch1_end_at && edition.batch2_start_at && edition.batch2_end_at,
+  );
   return (
     <>
       <nav aria-label="Edisi kompetisi" className="flex flex-wrap gap-2">
@@ -89,24 +85,23 @@ async function EditionSchedule({ searchParams }: { searchParams: PageProps<'/adm
         <p className="text-sm">Batas pembekuan data{' '}
           <time dateTime={edition.data_freeze_at} className="font-semibold">{formatJakartaDateTime.format(new Date(edition.data_freeze_at))} WIB</time>
         </p>
-        {categories.some((category) => category.batch_configs.length) ? (
-          <ul className="divide-y divide-border text-sm">
-            {categories.filter((category) => category.batch_configs.length).map((category) => (
-              <li key={category.id} className="space-y-1 py-2">
-                <p className="font-semibold">{category.name}</p>
-                {category.batch_configs.map((batch) => (
-                  <p key={batch.batch_number} className="text-secondary-foreground">
-                    Batch {batch.batch_number} ·{' '}
-                    <time dateTime={batch.start_date}>{formatJakartaDateTime.format(new Date(batch.start_date))} WIB</time>
-                    {' – '}
-                    <time dateTime={batch.end_date}>{formatJakartaDateTime.format(new Date(batch.end_date))} WIB</time>
-                  </p>
-                ))}
-              </li>
-            ))}
-          </ul>
-        ) : <p className="text-sm text-secondary-foreground">Jadwal batch belum tersedia.</p>}
-        <Link href="/admin/pengaturan#kategori-lomba" className={agendaLink}>Lihat konfigurasi batch di Pengaturan</Link>
+        {hasBatchSchedule ? (
+          <div className="space-y-1 text-sm text-secondary-foreground">
+            <p>
+              Batch 1 ·{' '}
+              <time dateTime={edition.batch1_start_at!}>{formatJakartaDateTime.format(new Date(edition.batch1_start_at!))} WIB</time>
+              {' – '}
+              <time dateTime={edition.batch1_end_at!}>{formatJakartaDateTime.format(new Date(edition.batch1_end_at!))} WIB</time>
+            </p>
+            <p>
+              Batch 2 ·{' '}
+              <time dateTime={edition.batch2_start_at!}>{formatJakartaDateTime.format(new Date(edition.batch2_start_at!))} WIB</time>
+              {' – '}
+              <time dateTime={edition.batch2_end_at!}>{formatJakartaDateTime.format(new Date(edition.batch2_end_at!))} WIB</time>
+            </p>
+          </div>
+        ) : <p className="text-sm text-secondary-foreground">Jadwal pendaftaran belum diatur di Pengaturan.</p>}
+        <Link href="/admin/pengaturan" className={agendaLink}>Ubah jadwal pendaftaran di Pengaturan</Link>
       </section>
 
       <details key={edition.id} className={panel}>
