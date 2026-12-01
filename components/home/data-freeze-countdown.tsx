@@ -29,14 +29,21 @@ function getCountdown(milliseconds: number): Countdown {
   };
 }
 
-export function DataFreezeCountdown() {
+export function DataFreezeCountdown({
+  freezeAt = DATA_FREEZE_AT,
+  freezeLabel = DATA_FREEZE_LABEL,
+}: {
+  freezeAt?: string;
+  freezeLabel?: string;
+}) {
   const [countdown, setCountdown] = useState<Countdown | null>(null);
   const [hasPassed, setHasPassed] = useState(false);
 
   useEffect(() => {
+    const targetMs = new Date(freezeAt).getTime();
     let intervalId: number | undefined;
     const updateCountdown = () => {
-      const remaining = new Date(DATA_FREEZE_AT).getTime() - Date.now();
+      const remaining = targetMs - Date.now();
       setHasPassed(remaining <= 0);
       setCountdown(getCountdown(remaining));
       if (remaining <= 0 && intervalId !== undefined) {
@@ -45,11 +52,11 @@ export function DataFreezeCountdown() {
     };
 
     updateCountdown();
-    if (new Date(DATA_FREEZE_AT).getTime() > Date.now()) {
+    if (targetMs > Date.now()) {
       intervalId = window.setInterval(updateCountdown, 1000);
     }
     return () => window.clearInterval(intervalId);
-  }, []);
+  }, [freezeAt]);
 
   return (
     <div className="px-5 py-5 sm:px-6">
@@ -59,7 +66,7 @@ export function DataFreezeCountdown() {
         </span>
         <div>
           <h2 className="text-base font-bold text-foreground">Batas pembekuan data H-14</h2>
-          <p className="mt-1 text-sm leading-relaxed text-secondary-foreground">{DATA_FREEZE_LABEL}</p>
+          <p className="mt-1 text-sm leading-relaxed text-secondary-foreground">{freezeLabel}</p>
         </div>
       </div>
 
@@ -69,7 +76,7 @@ export function DataFreezeCountdown() {
         </p>
       ) : (
         <div
-          aria-label={`Hitung mundur menuju batas pembekuan data, ${DATA_FREEZE_LABEL}`}
+          aria-label={`Hitung mundur menuju batas pembekuan data, ${freezeLabel}`}
           aria-live="off"
           className="mt-4 grid grid-cols-4 gap-2"
           role="timer"

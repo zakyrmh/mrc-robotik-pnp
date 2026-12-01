@@ -7,12 +7,15 @@ export type CompetitionCategorySlug =
   | 'line-follower-junior'
   | 'line-follower-umum'
   | 'robot-soccer'
-  | 'robot-sumo';
+  | 'robot-sumo'
+  | 'penghargaan-khusus';
 
 export type AwardRank =
   | 'JUARA_1'
   | 'JUARA_2'
   | 'JUARA_3'
+  | 'JUARA_HARAPAN'
+  | 'BEST_SUPPORTER'
   | 'BEST_DESIGN'
   | 'BEST_STRATEGY'
   | 'BEST_SPIRIT';
@@ -31,10 +34,10 @@ export interface ChampionRecord {
   rank: AwardRank;
   rankTitle: string;                        // "Juara 1", "Best Design"
   teamName: string;
-  institutionName: string;                  // e.g. "SMAN 1 Padang"
-  originCity: string;                       // e.g. "Kota Padang, Sumatera Barat"
+  institutionName?: string;                 // e.g. "SMAN 1 Padang"
+  originCity?: string;                      // e.g. "Kota Padang, Sumatera Barat"
   advisorName?: string;                     // e.g. "Ahmad Fauzi, S.Pd."
-  members: ChampionMember[];
+  members?: ChampionMember[];
   podiumPhotoUrl?: string;                  // Foto di atas podium / panggung penyerahan piala
   robotPhotoUrl?: string;                   // Foto unit robot juara
   certificateVerificationCode?: string;     // Kode cek keaslian piagam (opsional untuk kurasi)
@@ -44,10 +47,11 @@ export interface ChampionRecord {
 export interface EditionArchiveStats {
   edition: string;                          // "MRC X 2026"
   year: number;
-  totalTeamsRegistered: number;             // e.g. 139 tim
-  totalInstitutions: number;                // e.g. 48 sekolah/kampus
-  totalParticipants: number;                // e.g. 278 personil
-  provincesRepresented: string[];           // e.g. ["Sumatera Barat", "Riau", "Jambi", "Sumatera Utara"]
+  totalTeamsRegistered: number;             // e.g. 125 tim
+  totalInstitutions: number;                // e.g. 37 sekolah/kampus
+  totalParticipants: number;                // e.g. 246 peserta
+  provincesRepresented: string[];           // e.g. ["Sumatera Barat", "Riau"]
+  totalCitiesRepresented: number;           // e.g. 11 kabupaten/kota
   venue: string;                            // "Gedung PKM Politeknik Negeri Padang"
   highlightVideoUrl?: string;               // URL YouTube Aftermovie resmi
   galleryPhotos: Array<{

@@ -1,8 +1,12 @@
 import { CalendarDays } from 'lucide-react';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
-import { formatAgendaDate } from '@/lib/event-agenda';
+import { agendaSections, formatAgendaDate } from '@/lib/event-agenda';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+
+const sectionLabels = new Map<string, string>(
+  agendaSections.map((section) => [section.id, section.label]),
+);
 
 async function PublishedAgenda() {
   await connection();
@@ -11,9 +15,11 @@ async function PublishedAgenda() {
     try {
       return await createSupabaseServerClient()
         .from('event_agenda')
-        .select('id, title, start_date, end_date, clock, location, note')
+        .select('id, section, title, start_date, end_date, clock, location, note')
         .eq('is_published', true)
-        .order('start_date').order('id')
+        .is('deleted_at', null)
+        .order('start_date')
+        .order('id')
         .abortSignal(AbortSignal.timeout(5000));
     } catch {
       return { data: null, error: true };
@@ -29,16 +35,24 @@ async function PublishedAgenda() {
 
   return (
     <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {data.map((item) => (
-        <li key={item.id} className="rounded-xl border border-border bg-card p-5 shadow-xs sm:p-6">
-          <p className="text-sm font-semibold text-primary">
-            {formatAgendaDate(item.start_date, item.end_date)}{item.clock && ` · ${item.clock}`}
-          </p>
-          <h3 className="mt-1 font-display text-lg font-bold text-foreground">{item.title}</h3>
-          {item.location && <p className="mt-2 text-sm font-medium text-foreground">{item.location}</p>}
-          {item.note && <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-secondary-foreground">{item.note}</p>}
-        </li>
-      ))}
+      {data.map((item) => {
+        const sectionLabel = sectionLabels.get(item.section);
+        return (
+          <li key={item.id} className="rounded-xl border border-border bg-card p-5 shadow-xs sm:p-6">
+            {sectionLabel && (
+              <p className="mb-2 inline-flex items-center rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary">
+                {sectionLabel}
+              </p>
+            )}
+            <p className="text-sm font-semibold text-primary">
+              {formatAgendaDate(item.start_date, item.end_date)}{item.clock && ` · ${item.clock}`}
+            </p>
+            <h3 className="mt-1 font-display text-lg font-bold text-foreground">{item.title}</h3>
+            {item.location && <p className="mt-2 text-sm font-medium text-foreground">{item.location}</p>}
+            {item.note && <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-secondary-foreground">{item.note}</p>}
+          </li>
+        );
+      })}
     </ol>
   );
 }

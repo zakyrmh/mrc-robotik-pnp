@@ -28,8 +28,8 @@ export const RULE_DOCS: RuleDoc[] = [
     description: 'Arsip aturan Robot Soccer 2 lawan 2: maksimal 1 kg per robot, kendali nirkabel, dan tegangan baterai 12 V (±6%).',
   },
   {
-    title: 'Rule Robot Sumo Battle 3kg',
-    category: 'Robot Sumo',
+    title: 'Rule Sumobot',
+    category: 'Sumobot',
     fileName: 'Rule Robot Sumo MRC X 2026.pdf',
     description: 'Arsip aturan Robot Sumo: berat maksimal 3 kg, dimensi 20 × 20 cm dengan tinggi bebas, dan kendali nirkabel.',
   },

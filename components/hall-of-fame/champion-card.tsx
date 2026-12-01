@@ -55,36 +55,44 @@ export function ChampionCard({ champion }: ChampionCardProps) {
           {champion.teamName}
         </h3>
 
-        <dl className="mt-3 space-y-2 text-sm text-secondary-foreground">
-          <div className="flex items-start gap-2">
-            <School aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            <dd className="font-medium">{champion.institutionName}</dd>
-          </div>
-          <div className="flex items-start gap-2">
-            <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            <dd>{champion.originCity}</dd>
-          </div>
-          {champion.advisorName && (
-            <div className="flex items-start gap-2">
-              <dt className="shrink-0 text-muted-foreground">Pembina</dt>
-              <dd className="font-medium text-foreground">{champion.advisorName}</dd>
-            </div>
-          )}
-        </dl>
+        {(champion.institutionName || champion.originCity || champion.advisorName) && (
+          <dl className="mt-3 space-y-2 text-sm text-secondary-foreground">
+            {champion.institutionName && (
+              <div className="flex items-start gap-2">
+                <School aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                <dd className="font-medium">{champion.institutionName}</dd>
+              </div>
+            )}
+            {champion.originCity && (
+              <div className="flex items-start gap-2">
+                <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                <dd>{champion.originCity}</dd>
+              </div>
+            )}
+            {champion.advisorName && (
+              <div className="flex items-start gap-2">
+                <dt className="shrink-0 text-muted-foreground">Pembina</dt>
+                <dd className="font-medium text-foreground">{champion.advisorName}</dd>
+              </div>
+            )}
+          </dl>
+        )}
 
-        <div className="mt-4 border-t border-border pt-3">
-          <h4 className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
-            <Users aria-hidden="true" className="size-4 text-primary" />
-            Anggota tim
-          </h4>
-          <ul className="flex flex-wrap gap-2">
-            {champion.members.map((member) => (
-              <li key={member.name} className="rounded-md bg-secondary px-2.5 py-1 text-sm text-foreground">
-                {member.name}{member.role === 'LEADER' ? ' · Ketua' : ''}
-              </li>
-            ))}
-          </ul>
-        </div>
+        {champion.members && champion.members.length > 0 && (
+          <div className="mt-4 border-t border-border pt-3">
+            <h4 className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
+              <Users aria-hidden="true" className="size-4 text-primary" />
+              Anggota tim
+            </h4>
+            <ul className="flex flex-wrap gap-2">
+              {champion.members.map((member) => (
+                <li key={member.name} className="rounded-md bg-secondary px-2.5 py-1 text-sm text-foreground">
+                  {member.name}{member.role === 'LEADER' ? ' · Ketua' : ''}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {champion.notes && (
           <p className="mt-4 rounded-md border border-accent-brand/30 bg-accent-soft p-3 text-sm font-medium leading-relaxed text-accent-strong">

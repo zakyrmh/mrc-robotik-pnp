@@ -22,7 +22,8 @@ export const HallOfFameSection: React.FC<HallOfFameSectionProps> = ({ data }) =>
     { slug: 'line-follower-junior', label: 'LF Junior' },
     { slug: 'line-follower-umum', label: 'LF Umum' },
     { slug: 'robot-soccer', label: 'Robot Soccer' },
-    { slug: 'robot-sumo', label: 'Sumo 3kg' },
+    { slug: 'robot-sumo', label: 'Sumobot' },
+    { slug: 'penghargaan-khusus', label: 'Penghargaan Khusus' },
   ];
 
   return (

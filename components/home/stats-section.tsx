@@ -1,4 +1,4 @@
-import { MapPinned, School, Users, Waypoints } from 'lucide-react';
+import { MapPin, MapPinned, School, Users, Waypoints } from 'lucide-react';
 import type { EditionArchiveStats } from '@/types/hall-of-fame';
 
 interface StatsSectionProps {
@@ -7,10 +7,11 @@ interface StatsSectionProps {
 
 export function StatsSection({ stats }: StatsSectionProps) {
   const metrics = [
-    { label: 'Tim terdaftar', value: stats.totalTeamsRegistered, icon: Waypoints },
-    { label: 'Sekolah dan kampus', value: stats.totalInstitutions, icon: School },
-    { label: 'Peserta', value: stats.totalParticipants, icon: Users },
-    { label: 'Provinsi terwakili', value: stats.provincesRepresented.length, icon: MapPinned },
+    { label: 'Total tim terdaftar', value: stats.totalTeamsRegistered, icon: Waypoints },
+    { label: 'Sekolah & kampus', value: stats.totalInstitutions, icon: School },
+    { label: 'Total peserta', value: stats.totalParticipants, icon: Users },
+    { label: 'Provinsi', value: stats.provincesRepresented.length, icon: MapPinned },
+    { label: 'Kabupaten / kota', value: stats.totalCitiesRepresented, icon: MapPin },
   ];
 
   return (
@@ -26,7 +27,7 @@ export function StatsSection({ stats }: StatsSectionProps) {
           </p>
         </div>
 
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
           {metrics.map(({ label, value, icon: Icon }) => (
             <div key={label} className="rounded-lg border border-border bg-card p-4 shadow-xs sm:p-5">
               <div className="flex items-center gap-3">
@@ -45,7 +46,7 @@ export function StatsSection({ stats }: StatsSectionProps) {
         </dl>
 
         <p className="mt-4 text-sm text-muted-foreground">
-          Daerah peserta: {stats.provincesRepresented.join(', ')}.
+          Provinsi terwakili: {stats.provincesRepresented.join(' dan ')} ({stats.totalCitiesRepresented.toLocaleString('id-ID')} kabupaten/kota).
         </p>
       </div>
     </section>

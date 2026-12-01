@@ -35,7 +35,7 @@ export const kategoriPreview: KategoriLomba[] = [
   },
   {
     id: 'robot-sumo',
-    name: 'Robot Sumo Battle 3 kg',
+    name: 'Sumobot',
     audience: 'Pelajar, mahasiswa, dan umum',
     description: 'Robot kendali nirkabel beradu strategi untuk mendorong lawan keluar dari arena dohyo.',
     day: 'hari-1',
